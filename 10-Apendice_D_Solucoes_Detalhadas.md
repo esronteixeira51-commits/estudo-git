@@ -151,9 +151,11 @@ git commit -m "feat: adiciona nova funcionalidade (corrigida)"
 
 ### Solução passo a passo
 
+> **Por que `git init -b master`?** Na Parte 0 você configurou `init.defaultBranch main`, então um `git init` simples já cria a branch `main` e o passo `git checkout --orphan main` falharia (`a branch named 'main' already exists`). Aqui forçamos o nome antigo, `master`, para simular um histórico local anterior ao GitHub. A opção `-b` exige Git 2.28 ou mais novo.
+
 ```bash
 mkdir teste-unrelated && cd teste-unrelated
-git init
+git init -b master
 
 # Commit no master (histórico local)
 echo "Projeto local" > local.txt
