@@ -177,7 +177,9 @@ jobs:
 |---|---|
 | `fatal: refusing to merge unrelated histories` | `git merge --allow-unrelated-histories` |
 | `Everything up-to-date` mas há mudanças | Verifique a branch atual: `git branch` |
-| `Permission denied` ao fazer push | Verifique o remote: `git remote -v` |
+| `remote: Support for password authentication was removed` ou `fatal: Authentication failed` | O GitHub não aceita a senha da conta. Use login pelo navegador, `gh auth login`, SSH ou token (Capítulo 3, seção 02) |
+| `git@github.com: Permission denied (publickey)` | A chave SSH não está no GitHub ou não foi encontrada. Teste com `ssh -T git@github.com` e confira em Settings → SSH and GPG keys |
+| `Permission denied` ou erro `403` ao fazer push por HTTPS | Credencial de outra conta ou sem permissão de escrita. Confira `git remote -v`, apague a credencial salva e entre de novo (Capítulo 3, seção 02) |
 
 ---
 
