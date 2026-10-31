@@ -99,6 +99,24 @@ Existem dois resultados comuns após um merge:
 - **Fast-forward** — o Git simplesmente avança o ponteiro. O histórico fica linear e limpo.
 - **Merge commit** — cria um commit especial que une as duas linhas de desenvolvimento. Acontece quando as duas branches divergiram.
 
+#### O merge commit abre o editor de texto: como salvar e fechar
+
+No fast-forward nada abre, porque não nasce nenhum commit. Já o **merge commit** precisa de uma mensagem, e o Git a pede no editor de texto. Nas versões mais recentes do Git, o terminal mostra `hint: Waiting for your editor to close the file...` e o VS Code (configurado na Parte 0 com `core.editor "code --wait"`) abre um arquivo com uma mensagem sugerida, como `Merge branch 'feature/login'`. As linhas que começam com `#` são só instruções, e o Git as ignora.
+
+1. **(Opcional)** Troque a primeira linha por uma mensagem sua.
+2. **Salve** o arquivo: `Ctrl+S` (no macOS, `Cmd+S`).
+3. **Feche a aba** do arquivo: `Ctrl+W` (no macOS, `Cmd+W`). Por causa do `--wait`, o Git só continua depois que você fecha a aba.
+
+Fechar a aba sem mudar nada é seguro: o merge conclui com a mensagem sugerida.
+
+| Editor | Para salvar e sair |
+|---|---|
+| VS Code (Parte 0) | `Ctrl+S` e depois fechar a aba com `Ctrl+W` |
+| Vim (comum quando nenhum editor foi configurado) | `Esc`, depois digite `:wq` e `Enter` |
+| nano | `Ctrl+O`, `Enter` (confirma o nome do arquivo) e `Ctrl+X` |
+
+> **⚠️ Se você apagar toda a mensagem e salvar,** o Git não conclui o merge: aparece `error: Empty commit message.` seguido de `Not committing merge; use 'git commit' to complete the merge.` O merge fica **pela metade**. Você tem duas saídas: `git commit` (abre o editor de novo, com a mensagem sugerida) para concluir, ou `git merge --abort` para desfazer tudo e voltar ao estado de antes do merge.
+
 ### 02 — Conflitos de merge: o que acontece na vida real
 
 Quando duas pessoas editam a mesma linha do mesmo arquivo ao mesmo tempo, o Git não sabe qual versão escolher. Ele para e marca o conflito diretamente no arquivo:
@@ -121,7 +139,7 @@ function calcularDesconto(valor) {
 2. Remova os marcadores `<<<<<<<`, `=======` e `>>>>>>>`.
 3. Salve o arquivo.
 4. Rode `git add nome-do-arquivo`.
-5. Rode `git commit` — o Git já sugere uma mensagem padrão para conflitos.
+5. Rode `git commit`. O editor abre com uma mensagem padrão para o merge: salve e feche a aba (veja a seção 01).
 
 > **Conflito não é erro — é normal.** Todo desenvolvedor experiente já resolveu centenas de conflitos. O Git apenas está pedindo que você tome uma decisão. Com prática, isso vira rotina.
 

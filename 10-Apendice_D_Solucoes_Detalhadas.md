@@ -200,15 +200,7 @@ A primeira linha é a mensagem sugerida. As linhas que começam com `#` são só
 
 > **💡 Se você só fechar a aba, sem mudar nada,** o merge conclui com a mensagem sugerida. Isso é normal e seguro.
 
-Se o seu editor não for o VS Code, o jeito de salvar e sair muda:
-
-| Editor | Para salvar e sair |
-|---|---|
-| VS Code (Parte 0) | `Ctrl+S` e depois fechar a aba com `Ctrl+W` |
-| Vim (comum quando nenhum editor foi configurado) | `Esc`, depois digite `:wq` e `Enter` |
-| nano | `Ctrl+O`, `Enter` (confirma o nome do arquivo) e `Ctrl+X` |
-
-> **⚠️ Se você apagar toda a mensagem e salvar,** o Git não conclui o merge: aparece `error: Empty commit message.` seguido de `Not committing merge; use 'git commit' to complete the merge.` O merge fica **pela metade** (o `github.txt` aparece como arquivo novo no `git status`). Você tem duas saídas: `git commit` (abre o editor de novo, com a mensagem sugerida) para concluir, ou `git merge --abort` para desfazer tudo e voltar ao estado de antes do merge.
+> **📖 Usa outro editor (Vim ou nano) ou apagou a mensagem sem querer?** A tabela de atalhos e o que fazer nesse caso estão no Capítulo 6, seção 01.
 
 #### 🚀 Recurso avançado: `--no-edit`
 
