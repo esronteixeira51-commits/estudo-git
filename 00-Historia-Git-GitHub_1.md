@@ -121,6 +121,8 @@ A maior inovação do GitHub não foi técnica — foi social. O conceito de **P
 4. Enviar o patch por e-mail para a lista de discussão do projeto
 5. Esperar dias ou semanas por uma resposta
 
+> **💡 Você vai fazer isso na prática:** gerar e aplicar patches é o assunto do Capítulo 9, seção 04.
+
 **Com o GitHub**, o processo virou:
 
 1. Fazer fork do repositório com um clique

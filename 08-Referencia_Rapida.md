@@ -107,6 +107,9 @@ Enquanto as partes anteriores são para **estudar**, esta parte foi feita para *
 | `git rebase -i HEAD~5` | Rebase interativo nos últimos 5 commits |
 | `git commit --amend` | Corrigir a mensagem ou conteúdo do último commit |
 | `git cherry-pick <commit>` | Copiar um commit específico para a branch atual |
+| `git format-patch -1` | Gerar um arquivo `.patch` do último commit |
+| `git apply <arquivo>` | Aplicar um patch sem criar commit (teste antes com `--check`) |
+| `git am <arquivo>` | Aplicar um patch de `format-patch` criando o commit |
 | `git reflog` | Ver histórico completo de operações (salva-vidas) |
 
 ---

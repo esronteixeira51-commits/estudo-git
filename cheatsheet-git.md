@@ -372,6 +372,17 @@ git merge feature
 git cherry-pick <commit-id>
 ```
 
+#### Patch — leva mudanças num arquivo
+
+```bash
+git add . && git diff --staged > correcao.patch   # mudanças ainda não commitadas
+git format-patch -1                               # último commit → arquivo .patch
+git apply --check correcao.patch                  # testa sem alterar nada
+git apply correcao.patch                          # aplica, sem criar commit
+git am 0001-*.patch                               # aplica e cria o commit
+git am --abort                                    # desfaz um git am que travou
+```
+
 #### Históricos não relacionados
 
 ```bash

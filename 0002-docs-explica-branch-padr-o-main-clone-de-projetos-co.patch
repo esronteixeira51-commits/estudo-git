@@ -1,0 +1,110 @@
+From c9588d524a0b122cca1d2585402790a5b8f8a345 Mon Sep 17 00:00:00 2001
+From: Esron <esron@example.com>
+Date: Fri, 30 Oct 2026 13:53:50 +0000
+Subject: [PATCH] =?UTF-8?q?docs:=20explica=20branch=20padr=C3=A3o=20main,?=
+ =?UTF-8?q?=20clone=20de=20projetos=20com=20master=20e=20migra=C3=A7=C3=A3?=
+ =?UTF-8?q?o?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Parte 0: o que init.defaultBranch faz e não faz. Cap. 3: por que criar o repositório sem README, por que git branch -M main e nova seção sobre clonar projetos que usam master. Cap. 10: prevenção e migração de master para main.
+---
+ 03-Configuracao_Inicial_Obrigatoria.md |  2 ++
+ 04-Fundamentos.md                      | 25 +++++++++++++++++++++++++
+ 06-Nivel_Profissional.md               | 16 ++++++++++++++++
+ 3 files changed, 43 insertions(+)
+
+diff --git a/03-Configuracao_Inicial_Obrigatoria.md b/03-Configuracao_Inicial_Obrigatoria.md
+index 277e1aa..f607870 100644
+--- a/03-Configuracao_Inicial_Obrigatoria.md
++++ b/03-Configuracao_Inicial_Obrigatoria.md
+@@ -116,6 +116,8 @@ git config --global core.editor "code --wait"
+ git config --global color.ui auto
+ ```
+ 
++> **💡 O que essa configuração faz (e o que não faz):** `init.defaultBranch` só vale para repositórios **novos**, criados com `git init`. Ela não renomeia repositórios que você já tem e **não interfere nos projetos que você clona**: o `git clone` sempre traz a branch que o servidor definiu como padrão. Para conferir, rode `git config --global --get init.defaultBranch` (deve mostrar `main`). Ela exige Git 2.28 ou mais novo.
++
+ ---
+ 
+ ## 06 — Extensões essenciais do VS Code para Git
+diff --git a/04-Fundamentos.md b/04-Fundamentos.md
+index f2e28cc..5fe06a3 100644
+--- a/04-Fundamentos.md
++++ b/04-Fundamentos.md
+@@ -146,6 +146,8 @@ Faça no navegador:
+ 
+ Copie a URL do repositório gerada pelo GitHub (formato: `https://github.com/SEU-USUARIO/treino-git.git`).
+ 
++> **⚠️ Por que sem README?** Se o GitHub criar o README e você já tiver commits locais, os dois lados passam a ter históricos independentes. O primeiro `git push` é rejeitado (`! [rejected] main -> main (fetch first)`), o `git pull` reclama de `divergent branches` e, ao tentar mesclar, o Git recusa com `fatal: refusing to merge unrelated histories`. Repositório vazio no GitHub evita o problema. Se já aconteceu, veja o Capítulo 10.
++
+ ### 02 — Conectando e enviando o código
+ 
+ ```bash
+@@ -161,6 +163,8 @@ git push -u origin main
+ 
+ > **✅ Seu projeto está no GitHub!** A flag `-u` no `git push -u origin main` configura o rastreamento automático. Nos próximos pushes, basta digitar `git push` — sem precisar especificar o remote e o branch toda vez.
+ 
++> **💡 Por que `git branch -M main` se eu já configurei a Parte 0?** Com a configuração da Parte 0, seus repositórios novos já nascem em `main` e esse comando não muda nada. Ele é um seguro para repositórios criados antes da configuração ou em outro computador, onde a branch inicial pode ter saído como `master`. Para ver o nome atual, use `git branch --show-current`.
++
+ ### 03 — Clonando em outro computador
+ 
+ Para baixar o projeto em outro computador ou pasta:
+@@ -169,6 +173,27 @@ Para baixar o projeto em outro computador ou pasta:
+ git clone https://github.com/SEU-USUARIO/treino-git.git
+ ```
+ 
++### 04 — E se o projeto que eu clonei usa `master`?
++
++Projetos mais antigos ainda usam `master` como branch principal. **Você não precisa mudar nenhuma configuração:** o `git clone` traz a branch que o servidor definiu como padrão, e o seu `init.defaultBranch` é ignorado. Basta trabalhar com o nome que o projeto usa.
++
++```bash
++git clone https://github.com/alguem/projeto-antigo.git
++cd projeto-antigo
++
++git branch --show-current                      # a branch que veio no clone (ex.: master)
++git remote show origin | grep "HEAD branch"    # a branch padrão no servidor
++```
++
++| Situação | O que fazer |
++|---|---|
++| Criar sua branch de trabalho | `git switch -c feature/minha-melhoria` (ela sai da branch em que você está) |
++| Primeiro envio dessa branch | `git push -u origin feature/minha-melhoria`; depois disso, só `git push` |
++| Atualizar a branch principal | `git switch master` → `git pull` |
++| Vontade de renomear `master` para `main` | **Não renomeie projeto de terceiros:** a decisão é do dono. Renomeando só no seu computador, o `git push origin main` cria uma branch nova no servidor em vez de atualizar a `master` |
++
++> **💡 Dica:** usar `git push` e `git pull` sem escrever o nome da branch evita erro de digitação entre projetos que usam `main` e `master`. Funciona porque o clone (ou o `-u` do primeiro push) já liga a sua branch à branch remota.
++
+ ---
+ 
+ ## Capítulo 4 — Commits Profissionais e .gitignore
+diff --git a/06-Nivel_Profissional.md b/06-Nivel_Profissional.md
+index bc98b06..93857ba 100644
+--- a/06-Nivel_Profissional.md
++++ b/06-Nivel_Profissional.md
+@@ -212,6 +212,22 @@ git push origin master
+ git push origin --delete main
+ ```
+ 
++**Como evitar:** quando o projeto nasce no seu computador, crie o repositório no GitHub **vazio**, sem README (Capítulo 3). Quando ele nasce no GitHub, use `git clone`.
++
++**Migrando um repositório seu de `master` para `main`:**
++
++1. No GitHub, abra a lista de branches do repositório, abra o menu ao lado de `master` e clique em **Rename branch**. Digite `main`. O GitHub atualiza sozinho as proteções de branch e os pull requests abertos.
++2. No seu computador, atualize o clone:
++
++```bash
++git branch -m master main
++git fetch origin
++git branch -u origin/main main
++git remote set-head origin -a
++```
++
++> **⚠️ Se mais pessoas usam o repositório,** cada uma precisa rodar esses mesmos quatro comandos depois da renomeação (o GitHub mostra esse aviso na página inicial do repositório). Workflows do GitHub Actions que citam `branches: [master]` também precisam ser atualizados.
++
+ ---
+ 
+ ### 03 — Removendo um commit já enviado ao GitHub
+-- 
+2.43.0
+

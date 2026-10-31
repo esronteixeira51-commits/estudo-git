@@ -183,6 +183,108 @@ git cherry-pick abc1234
 
 ---
 
+### 04 — Patch: levando mudanças em um arquivo
+
+Um **patch** é um arquivo de texto que descreve uma mudança: quais linhas saíram e quais entraram. Em vez de depender do GitHub, você manda só esse arquivo (por e-mail, chat ou pendrive) e a outra pessoa aplica no próprio computador. Esse era o fluxo "antes do GitHub" que vimos na história do início do livro, e ele continua em uso: o kernel do Linux, por exemplo, ainda recebe contribuições por e-mail com `git send-email`.
+
+> **📋 Cenário real:** você corrigiu um bug num projeto em que não tem permissão de escrita, ou o outro computador está sem internet, ou um colega pediu "me manda a correção". Um patch resolve os três casos, sem fork, sem branch remota e sem Pull Request.
+
+#### Criando um patch
+
+| Comando | O que gera | Leva autor e mensagem? |
+|---|---|---|
+| `git diff --staged > nome.patch` | As mudanças que **ainda não foram commitadas** | Não |
+| `git format-patch` | **Um arquivo por commit** | Sim |
+
+```bash
+# A) Mudanças ainda não commitadas
+git add .                            # inclui também os arquivos novos
+git diff --staged > correcao.patch
+
+# B) Commits que você já fez
+git format-patch -1                  # o último commit → 0001-mensagem-do-commit.patch
+git format-patch -3                  # os 3 últimos commits → 3 arquivos numerados
+git format-patch main                # todos os commits da sua branch que a main ainda não tem
+git format-patch -1 -o ../patches    # igual ao primeiro, mas salva na pasta ../patches
+```
+
+> **⚠️ Pegadinha:** o `git diff` comum não mostra arquivos novos (ainda não rastreados). Se você criou um arquivo e o patch saiu sem ele, faltou o `git add`. Por isso o bloco A usa `git diff --staged`.
+
+#### Aplicando um patch
+
+Antes de aplicar, **olhe** o que ele faz. Nenhum destes dois comandos altera seus arquivos:
+
+```bash
+git apply --stat correcao.patch     # resumo: arquivos afetados e linhas mudadas
+git apply --check correcao.patch    # testa se aplicaria sem erro (sem saída = pode aplicar)
+```
+
+Depois escolha o comando conforme a origem do patch:
+
+| Comando | Resultado | Use quando |
+|---|---|---|
+| `git apply correcao.patch` | Altera os arquivos, **sem criar commit**. Você revisa e commita | O patch veio de `git diff`, ou você quer escrever a sua própria mensagem |
+| `git am 0001-*.patch` | **Cria o commit**, mantendo autor, data e mensagem originais | O patch veio de `git format-patch` |
+
+```bash
+git apply correcao.patch
+git add .
+git commit -m "fix: aplica correção recebida por patch"
+
+git am ../patches/*.patch           # vários patches, em ordem numérica
+```
+
+> **🔒 Segurança:** um patch é só texto, então abra e leia antes de aplicar. Nunca aplique um patch de origem desconhecida sem ler: ele pode alterar qualquer arquivo do projeto, inclusive scripts e workflows.
+
+#### Quando o patch não aplica
+
+Se o código mudou desde que o patch foi gerado, aparece:
+
+```text
+error: patch failed: README.md:5
+error: README.md: patch does not apply
+```
+
+Nada foi alterado ainda. Você tem duas saídas:
+
+- **`git apply --3way correcao.patch`** (ou `git am --3way`): tenta uma mesclagem de 3 vias e, se não der, deixa **marcadores de conflito** no arquivo (`<<<<<<< ours` … `>>>>>>> theirs`). Resolva como no Capítulo 6: edite, `git add` e `git commit`. Isso exige que o seu repositório conheça o histórico de onde o patch saiu (o mesmo projeto, atualizado).
+- **Pedir um patch novo** para quem o gerou, a partir da versão atual do projeto.
+
+Quando o `git am` para no meio de uma série, ele mostra `Patch failed at 0001 ...` e três saídas:
+
+| Comando | O que faz |
+|---|---|
+| `git am --continue` | Segue em frente depois de você resolver o conflito e dar `git add` |
+| `git am --skip` | Pula este patch |
+| `git am --abort` | Desfaz tudo e volta ao estado de antes do `git am` |
+
+> **💡 Dica:** se um `git am` travou e você não sabe o que fazer, `git am --abort` devolve o repositório exatamente como estava.
+
+> **🧪 Experimente agora** (no seu `treino-git`)
+>
+> ```bash
+> # 1) Numa branch, faça uma mudança e commite
+> git switch -c feature/patch-teste
+> echo "Olá, patch!" >> README.md
+> git add README.md
+> git commit -m "docs: adiciona saudação ao README"
+>
+> # 2) Gere o patch desse commit numa pasta fora do projeto
+> git format-patch -1 -o ../patches
+>
+> # 3) Volte à main e aplique o patch numa branch nova
+> git switch main
+> git switch -c teste-aplicar-patch
+> git apply --check ../patches/0001-*.patch    # sem saída = pode aplicar
+> git am ../patches/0001-*.patch
+> ```
+>
+> **Resultado esperado:** o `git am` mostra `Applying: docs: adiciona saudação ao README` e `git log --oneline -1` exibe esse commit na branch `teste-aplicar-patch`, com a mesma mensagem e o mesmo autor. O nome do arquivo `.patch` ignora acentos, por isso o exercício usa `0001-*.patch`.
+>
+> **Limpeza (opcional):** `git switch main`, `git branch -D feature/patch-teste teste-aplicar-patch` e `rm -r ../patches`.
+
+---
+
 ## Capítulo 10 — Casos Reais e Soluções Comuns
 
 Aqui resolvemos os problemas que aparecem de verdade no dia a dia — aqueles que ninguém ensina na teoria mas todo mundo encontra na prática.
@@ -284,6 +386,7 @@ Você agora domina:
 - Limpar e reorganizar o histórico com interactive rebase
 - Corrigir o último commit com `git commit --amend`
 - Copiar commits específicos entre branches com `cherry-pick`
+- Criar e aplicar patches com `git diff`, `git format-patch`, `git apply` e `git am`
 - Resolver problemas reais: `main` vs `master`, remote errado, force push e mais
 
 ---
