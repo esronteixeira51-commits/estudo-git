@@ -28,14 +28,11 @@ Pressione **Ctrl + Shift + P**, digite **"Settings (JSON)"** e adicione ou alter
 
 ```json
 {
-  "git.enableSmartCommit": true,
+  "git.enableSmartCommit": false,
   "git.autofetch": true,
   "git.confirmSync": false,
-  "git.allowForcePush": true,
+  "git.allowForcePush": false,
   "git.branchProtection": ["main", "master"],
-  "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit"
-  },
   "terminal.integrated.defaultProfile.windows": "Git Bash",
   "terminal.integrated.defaultProfile.linux": "bash",
   "terminal.integrated.defaultProfile.osx": "zsh",
@@ -43,6 +40,24 @@ Pressione **Ctrl + Shift + P**, digite **"Settings (JSON)"** e adicione ou alter
   "gitlens.showWelcomeOnInstall": false
 }
 ```
+
+#### O que cada configuração faz
+
+| Configuração | Valor | O que faz |
+|---|---|---|
+| `git.enableSmartCommit` | `false` | Com `true`, o botão Commit leva **todas** as mudanças quando nada está em staging. Deixe `false` enquanto aprende: assim você escolhe o que entra em cada commit (Capítulo 2) |
+| `git.autofetch` | `true` | Busca novidades do GitHub a cada 3 minutos, mais ou menos. Só baixa informações, não altera os seus arquivos |
+| `git.confirmSync` | `false` | O botão **Sync** faz `pull` e `push` de uma vez. Com `false`, o VS Code não pede confirmação antes. Se preferir ver o aviso, use `true` |
+| `git.allowForcePush` | `false` | Controla se o VS Code oferece o force push na interface. `false` é o padrão e o mais seguro |
+| `git.branchProtection` | `["main", "master"]` | Avisa antes de commitar direto nessas branches pelo painel do VS Code. Não vale para commits feitos no terminal |
+| `terminal.integrated.defaultProfile.*` | por sistema | O terminal integrado já abre no Git Bash (Windows), bash (Linux) ou zsh (macOS) |
+| `gitlens.*` | `false` | Esconde as funcionalidades pagas do GitLens e a tela de boas-vindas |
+
+> **💡 Exemplo real:** você editou `index.html`, que é a mudança que queria commitar, e deixou um `console.log("teste")` em `app.js`, só para depurar. Com `enableSmartCommit` em `true` e nada em staging, clicar em Commit leva **os dois arquivos** para o mesmo commit, sem perguntar. Com `false`, o VS Code avisa que não há nada em staging e você escolhe o que adicionar.
+
+> **⚠️ Sobre o force push:** ele só aparece na interface do VS Code com `allowForcePush` em `true`. O livro ensina a evitá-lo (Capítulo 12) e, quando for realmente necessário, a usar `git push --force-with-lease` **no terminal** (Capítulo 10), o que funciona independentemente dessa configuração.
+
+> **💡 Sobre o aviso de branch protegida:** nos primeiros capítulos você ainda commita na `main` do projeto de treino. Se o VS Code avisar, é esperado: a partir da Parte 2, você vai trabalhar em branches.
 
 ### 02 — Extensões essenciais
 
@@ -63,7 +78,7 @@ Instale todas pelo painel de extensões (**Ctrl + Shift + X**):
 | Atalho | O que faz |
 |---|---|
 | **Ctrl + Shift + G** | Abre o painel Source Control (Git) |
-| **Ctrl + Enter** | Stage + Commit rápido (com GitLens ativo) |
+| **Ctrl + Enter** | Commit rápido: com o cursor na caixa de mensagem do Source Control, commita o que está em staging |
 | **Alt + Click** (numa linha) | Ver histórico completo daquela linha (GitLens) |
 | **Ctrl + Shift + P** | Command Palette — acesso a todos os comandos |
 | **Ctrl + `** | Abre o terminal integrado |
@@ -96,13 +111,12 @@ Cole o bloco abaixo dentro da seção `[alias]` (ou crie a seção se não exist
     caa     = commit --amend --no-edit
     lg      = log --oneline --graph --all
     lgg     = log --oneline --graph --decorate --all
-    diff    = diff --color-words
+    dw      = diff --color-words
     undo    = reset HEAD^ --mixed
     unstage = reset HEAD --
     last    = log -1 HEAD --stat
     save    = stash push -m
     pop     = stash pop
-    wipe    = reset --hard
     pub     = push -u origin HEAD
     pullr   = pull --rebase
     remotes = remote -v
@@ -119,13 +133,19 @@ Cole o bloco abaixo dentro da seção `[alias]` (ou crie a seção se não exist
 | `git ca` | `git commit --amend` | Corrigir último commit |
 | `git caa` | `git commit --amend --no-edit` | Adicionar arquivo ao último commit |
 | `git lg` | `git log --oneline --graph --all` | Ver histórico visual de branches |
-| `git undo` | `git reset HEAD^ --mixed` | Desfazer último commit |
+| `git dw` | `git diff --color-words` | Ver o diff palavra por palavra, em vez de linha por linha |
+| `git undo` | `git reset HEAD^ --mixed` | Desfazer último commit, mantendo as mudanças nos arquivos (não funciona no primeiro commit do projeto) |
 | `git unstage` | `git reset HEAD --` | Tirar arquivo do staging |
 | `git save` | `git stash push -m` | Guardar trabalho com nome |
 | `git pop` | `git stash pop` | Recuperar último stash |
 | `git pub` | `git push -u origin HEAD` | Primeiro push da branch atual |
 | `git pullr` | `git pull --rebase` | Pull sem criar merge commit |
 | `git who` | `git shortlog -s -n --all` | Ver quem mais commitou |
+
+> **⚠️ Duas regras para criar seus próprios aliases:**
+>
+> 1. **Não dê a um alias o nome de um comando do Git** (`diff`, `log`, `status`...). O Git ignora esses aliases: `diff = diff --color-words` simplesmente não faz nada, e você continua com o `git diff` normal. Por isso o alias deste apêndice se chama `dw`.
+> 2. **Evite aliases para comandos destrutivos**, como `reset --hard`. Digitar o comando por extenso dá um segundo para pensar, e um alias curto facilita apagar trabalho por engano (Capítulo 8).
 
 ---
 
