@@ -173,14 +173,62 @@ git switch master
 git merge main
 
 # Solução: forçar o merge com a flag correta
+# (o editor de texto vai abrir: veja logo abaixo como salvar e fechar)
 git merge main --allow-unrelated-histories
 git log --oneline --graph
 ```
 
+#### O editor de texto vai abrir: como salvar e fechar
+
+O segundo `git merge` cria um **commit de merge**, e o Git pede a mensagem dele **no editor de texto**. No terminal aparece `hint: Waiting for your editor to close the file...` e o VS Code (o editor que você configurou na Parte 0, com `core.editor "code --wait"`) abre um arquivo assim:
+
+```text
+Merge branch 'main'
+# Please enter a commit message to explain why this merge is necessary,
+# especially if it merges an updated upstream into a topic branch.
+#
+# Lines starting with '#' will be ignored, and an empty message aborts
+# the commit.
+```
+
+A primeira linha é a mensagem sugerida. As linhas que começam com `#` são só instruções, e o Git as ignora. Para continuar:
+
+1. **(Opcional)** Troque a primeira linha por uma mensagem sua, por exemplo `merge: une o histórico local ao do GitHub`.
+2. **Salve** o arquivo: `Ctrl+S` (no macOS, `Cmd+S`).
+3. **Feche a aba** do arquivo: `Ctrl+W` (no macOS, `Cmd+W`). Por causa do `--wait`, o Git só continua depois que você fecha a aba.
+4. Volte ao terminal: o merge termina e o prompt reaparece.
+
+> **💡 Se você só fechar a aba, sem mudar nada,** o merge conclui com a mensagem sugerida. Isso é normal e seguro.
+
+Se o seu editor não for o VS Code, o jeito de salvar e sair muda:
+
+| Editor | Para salvar e sair |
+|---|---|
+| VS Code (Parte 0) | `Ctrl+S` e depois fechar a aba com `Ctrl+W` |
+| Vim (comum quando nenhum editor foi configurado) | `Esc`, depois digite `:wq` e `Enter` |
+| nano | `Ctrl+O`, `Enter` (confirma o nome do arquivo) e `Ctrl+X` |
+
+> **⚠️ Se você apagar toda a mensagem e salvar,** o Git não conclui o merge: aparece `error: Empty commit message.` seguido de `Not committing merge; use 'git commit' to complete the merge.` O merge fica **pela metade** (o `github.txt` aparece como arquivo novo no `git status`). Você tem duas saídas: `git commit` (abre o editor de novo, com a mensagem sugerida) para concluir, ou `git merge --abort` para desfazer tudo e voltar ao estado de antes do merge.
+
+#### 🚀 Recurso avançado: `--no-edit`
+
+Só use este atalho depois de dominar o fluxo acima.
+
+```bash
+git merge main --allow-unrelated-histories --no-edit
+```
+
+O `--no-edit` **aceita a mensagem sugerida** (`Merge branch 'main'`) sem abrir o editor. É um ganho de produtividade, mas o manual do Git o descreve como uso "geralmente desaconselhado", porque o editor existe justamente para você **explicar e justificar** o merge. Por isso, o uso principal é:
+
+- **Scripts e automações** (uma rotina que sincroniza repositórios, um passo de CI), em que ninguém está diante do terminal para fechar o editor. Sem terminal, o Git já dispensa o editor sozinho; o `--no-edit` deixa a intenção explícita e garante o mesmo comportamento se o script rodar num terminal.
+- **Fluxos em que o histórico detalhado das mensagens de merge não é uma exigência da equipe**, como num repositório pessoal ou de testes, que é o caso deste exercício.
+
+**Evite** o `--no-edit` em equipes que usam a mensagem do merge para registrar *por que* a união foi feita (decisões, conflitos resolvidos, número do ticket). Nesses projetos, mantenha o editor e escreva a mensagem.
+
 **✅ Resultado esperado:**
 - O primeiro `git merge` retorna `refusing to merge unrelated histories`
-- Com `--allow-unrelated-histories`, o merge é concluído e ambos os arquivos existem
-- `git log --graph` mostra as duas linhas se unindo
+- Com `--allow-unrelated-histories`, o editor abre para a mensagem do merge. Ao salvar e fechar a aba (ou usando `--no-edit`), o merge é concluído e ambos os arquivos existem
+- `git log --oneline --graph` mostra as duas linhas se unindo, com o commit `Merge branch 'main'` no topo
 
 > *Quando o GitHub criar o repositório com README e você já tiver commits locais, use `--allow-unrelated-histories`. Evite isso criando o repositório sem "Initialize with README".*
 
