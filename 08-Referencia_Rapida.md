@@ -90,7 +90,7 @@ Enquanto as partes anteriores são para **estudar**, esta parte foi feita para *
 | Comando | O que faz |
 |---|---|
 | `git restore <arquivo>` | Desfazer mudanças não commitadas em um arquivo |
-| `git restore .` | Desfazer todas as mudanças não commitadas |
+| `git restore .` | Desfazer todas as mudanças não commitadas (⚠️ sem volta) |
 | `git reset HEAD~1` | Desfazer último commit (mantém os arquivos) |
 | `git reset --soft HEAD~1` | Desfazer commit e manter mudanças no staging |
 | `git reset --hard HEAD~1` | ⚠️ Desfazer commit E apagar as mudanças |
@@ -158,9 +158,10 @@ jobs:
 
 | Situação / Problema | Solução |
 |---|---|
-| Quero desfazer mudanças que ainda não commitei | `git restore .` ou `git restore <arquivo>` |
+| Quero desfazer mudanças que ainda não commitei | `git restore .` ou `git restore <arquivo>` (⚠️ sem volta) |
 | Quero desfazer o último commit, mantendo as alterações | `git reset --soft HEAD~1` |
-| Apaguei tudo por acidente com `--hard` | `git reflog` → `git reset --hard <hash>` |
+| Perdi um **commit** (`reset --hard` ou rebase errado) | `git reflog` → `git branch recuperado <hash>` |
+| Perdi mudanças que **nunca commitei** (`restore .` ou `reset --hard`) | ⚠️ O Git não guarda isso. Se chegou a passar por `git add`, tente `git fsck --lost-found`. Senão, procure no histórico local do editor (no VS Code, a visão Timeline) |
 | Fiz commit com mensagem errada | `git commit --amend` |
 | Quero juntar vários commits em um só | `git rebase -i HEAD~n` → `squash` ou `fixup` |
 | Conflito no merge | Editar arquivo → remover marcadores → `git add` → `git commit` |

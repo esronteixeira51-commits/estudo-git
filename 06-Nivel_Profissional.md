@@ -41,6 +41,8 @@ git restore .
 
 > **Quando usar:** você editou um arquivo, percebeu que foi pelo caminho errado e quer começar do zero. O `git restore` descarta as mudanças sem afetar o histórico.
 
+> **⚠️ Sem volta:** o `git restore` descarta as mudanças **definitivamente**. Como elas nunca foram commitadas, não existem no histórico nem no `git reflog`. Antes de rodar `git restore .`, confira com `git status` e `git diff` o que será perdido. Arquivos novos, ainda não rastreados, não são afetados.
+
 ---
 
 ### 02 — git reset: desfaz commits
@@ -64,7 +66,15 @@ git reset HEAD~1
 git reset --hard HEAD~1
 ```
 
-> **⚠️ Regra de ouro:** nunca use `--hard` se não tiver certeza absoluta do que está fazendo. As mudanças apagadas com `--hard` não vão para a lixeira — elas somem. Prefira sempre `--soft` ou `--mixed`. Se errar com `--hard`, o `git reflog` pode salvar você (veja a seção 05 deste capítulo).
+> **⚠️ Regra de ouro:** nunca use `--hard` se não tiver certeza absoluta do que está fazendo. Prefira sempre `--soft` ou `--mixed`. O que o `--hard` apaga, e se dá para recuperar, depende do que você perdeu:
+>
+> | O que você perdeu | Dá para recuperar? |
+> |---|---|
+> | Um **commit** (o `HEAD~1` que foi descartado) | ✅ Sim, pelo `git reflog` (seção 05) |
+> | Mudanças **não commitadas** em arquivos rastreados | ❌ **Não.** Elas nunca entraram no histórico, então o reflog não as conhece |
+> | Arquivos novos ainda não rastreados | Nem são tocados pelo `--hard`: continuam no disco |
+>
+> Na dúvida, faça um commit antes (pode ser temporário, como `wip: backup`). Commit entra no reflog; arquivo solto, não.
 
 ---
 
@@ -106,7 +116,7 @@ git stash apply    # aplica sem remover da lista
 
 ### 05 — git reflog: o maior salva-vidas do Git
 
-Se você "perdeu" um commit, fez reset errado ou algo deu muito errado, o reflog é sua última linha de defesa:
+Se você "perdeu" um **commit**, fez reset errado ou algo deu muito errado, o reflog é sua última linha de defesa:
 
 ```bash
 git reflog
@@ -116,11 +126,38 @@ git reflog --oneline
 O reflog mostra **tudo que você fez recentemente** — mesmo commits que não aparecem mais no `git log`. Para recuperar um estado anterior:
 
 ```bash
-# Use o hash mostrado no reflog para recuperar o estado
+# Opção mais segura: cria uma branch apontando para o commit "perdido",
+# sem mexer nos arquivos que você tem agora
+git branch recuperado abc1234
+
+# Ou volte a branch atual para ele (cuidado: --hard descarta mudanças não commitadas)
 git reset --hard abc1234
 ```
 
-> **✅ Você quase nunca perde trabalho no Git:** o reflog guarda o histórico de todas as suas operações por **90 dias** por padrão. Antes de entrar em pânico por um reset ou rebase errado, sempre consulte o reflog primeiro.
+**Exemplo real:** você rodou `git reset --hard HEAD~1` e o commit `feat: adiciona rodape` sumiu do `git log`. O reflog ainda o guarda:
+
+```text
+$ git log --oneline
+9fd3957 feat: adiciona login
+29ff369 feat: pagina inicial
+
+$ git reflog
+9fd3957 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1
+83bdca2 HEAD@{1}: commit: feat: adiciona rodape        <- o commit "perdido"
+9fd3957 HEAD@{2}: commit: feat: adiciona login
+29ff369 HEAD@{3}: commit (initial): feat: pagina inicial
+
+$ git branch recuperado 83bdca2      # ou: git reset --hard HEAD@{1}
+```
+
+> **✅ O reflog salva commits:** ele guarda cada posição do `HEAD` por **90 dias** (`gc.reflogExpire`). Para commits que ficaram "soltos", sem nenhuma branch apontando para eles (como o do exemplo acima), o prazo é de **30 dias** (`gc.reflogExpireUnreachable`). Antes de entrar em pânico por um reset ou rebase errado, consulte o reflog primeiro.
+
+> **⚠️ O que o reflog NÃO salva:**
+>
+> - **Mudanças que nunca foram commitadas.** Se você editou um arquivo e rodou `git restore .` ou `git reset --hard`, não há nada no reflog para devolver.
+> - **Commits de outro computador ou de um clone novo.** O reflog é local: ele não vai para o GitHub.
+>
+> *Último recurso:* se o arquivo chegou a passar por `git add`, o Git guardou o conteúdo, e `git fsck --lost-found` pode achá-lo em `.git/lost-found/other/` (só o conteúdo, sem o nome do arquivo, e só até o `git gc` limpar, cerca de 2 semanas depois). Não conte com isso: na dúvida, faça commit.
 
 ---
 

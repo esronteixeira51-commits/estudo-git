@@ -131,7 +131,8 @@ echo "Código corrigido corretamente" > index.html
 git add index.html
 git commit -m "feat: adiciona nova funcionalidade (corrigida)"
 
-# Alternativa radical — apaga tudo sem recuperação:
+# Alternativa radical — descarta o commit E as mudanças dos arquivos.
+# O commit ainda pode ser resgatado pelo git reflog; mudanças não commitadas, não.
 # git reset --hard HEAD~1
 ```
 
@@ -139,7 +140,7 @@ git commit -m "feat: adiciona nova funcionalidade (corrigida)"
 - `git log --oneline` mostra apenas o commit corrigido — o errado sumiu do histórico
 - O arquivo `index.html` contém o conteúdo correto
 
-> *`--soft` é a opção segura: desfaz o commit mas mantém o trabalho. Use `--hard` apenas quando tiver certeza absoluta de que quer apagar as mudanças.*
+> *`--soft` é a opção segura: desfaz o commit mas mantém o trabalho. Use `--hard` apenas quando tiver certeza absoluta de que quer apagar as mudanças. Lembre: o `git reflog` só recupera **commits**, nunca mudanças que não foram commitadas.*
 
 ---
 

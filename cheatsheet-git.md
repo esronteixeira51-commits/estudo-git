@@ -273,7 +273,7 @@ git reset HEAD~1          # desfaz o commit, tira do staging
 git reset --hard HEAD~1   # desfaz o commit e apaga as mudanças ⚠️
 ```
 
-> **⚠️ `--hard` é irreversível.** Em caso de acidente, consulte `git reflog` antes de entrar em pânico.
+> **⚠️ `--hard` apaga as mudanças não commitadas, sem volta.** Um commit descartado ainda pode ser resgatado com `git reflog` (por até 30 dias, se ficou solto); mudanças que nunca foram commitadas, não.
 | Guardar trabalho temporariamente | `git stash` |
 | Guardar com nome descritivo | `git stash push -m "wip: login"` |
 | Listar todos os stashes salvos | `git stash list` |
