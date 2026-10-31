@@ -1,0 +1,126 @@
+From 5959725ff04bc787ef886664e1e43d8dbd031d96 Mon Sep 17 00:00:00 2001
+From: Esron <esron@example.com>
+Date: Sat, 31 Oct 2026 12:41:12 +0000
+Subject: [PATCH] docs: corrige a nuance do reflog e do --hard (Caps. 8 e 14,
+ Ex. 03)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+O reflog só recupera commits, nunca mudanças não commitadas (restore, reset --hard). Corrige o prazo (90 dias; 30 para commits soltos), mostra um exemplo real, avisa que o reflog é local e ensina git branch como recuperação segura. Atualiza o dicionário, o Ex. 03 e o cheat sheet.
+---
+ 06-Nivel_Profissional.md             | 45 +++++++++++++++++++++++++---
+ 08-Referencia_Rapida.md              |  7 +++--
+ 10-Apendice_D_Solucoes_Detalhadas.md |  5 ++--
+ cheatsheet-git.md                    |  2 +-
+ 4 files changed, 49 insertions(+), 10 deletions(-)
+
+diff --git a/06-Nivel_Profissional.md b/06-Nivel_Profissional.md
+index bc98b06..f875a28 100644
+--- a/06-Nivel_Profissional.md
++++ b/06-Nivel_Profissional.md
+@@ -43,2 +43,4 @@ git restore .
+ 
++> **⚠️ Sem volta:** o `git restore` descarta as mudanças **definitivamente**. Como elas nunca foram commitadas, não existem no histórico nem no `git reflog`. Antes de rodar `git restore .`, confira com `git status` e `git diff` o que será perdido. Arquivos novos, ainda não rastreados, não são afetados.
++
+ ---
+@@ -66,3 +68,11 @@ git reset --hard HEAD~1
+ 
+-> **⚠️ Regra de ouro:** nunca use `--hard` se não tiver certeza absoluta do que está fazendo. As mudanças apagadas com `--hard` não vão para a lixeira — elas somem. Prefira sempre `--soft` ou `--mixed`. Se errar com `--hard`, o `git reflog` pode salvar você (veja a seção 05 deste capítulo).
++> **⚠️ Regra de ouro:** nunca use `--hard` se não tiver certeza absoluta do que está fazendo. Prefira sempre `--soft` ou `--mixed`. O que o `--hard` apaga, e se dá para recuperar, depende do que você perdeu:
++>
++> | O que você perdeu | Dá para recuperar? |
++> |---|---|
++> | Um **commit** (o `HEAD~1` que foi descartado) | ✅ Sim, pelo `git reflog` (seção 05) |
++> | Mudanças **não commitadas** em arquivos rastreados | ❌ **Não.** Elas nunca entraram no histórico, então o reflog não as conhece |
++> | Arquivos novos ainda não rastreados | Nem são tocados pelo `--hard`: continuam no disco |
++>
++> Na dúvida, faça um commit antes (pode ser temporário, como `wip: backup`). Commit entra no reflog; arquivo solto, não.
+ 
+@@ -108,3 +118,3 @@ git stash apply    # aplica sem remover da lista
+ 
+-Se você "perdeu" um commit, fez reset errado ou algo deu muito errado, o reflog é sua última linha de defesa:
++Se você "perdeu" um **commit**, fez reset errado ou algo deu muito errado, o reflog é sua última linha de defesa:
+ 
+@@ -118,3 +128,7 @@ O reflog mostra **tudo que você fez recentemente** — mesmo commits que não a
+ ```bash
+-# Use o hash mostrado no reflog para recuperar o estado
++# Opção mais segura: cria uma branch apontando para o commit "perdido",
++# sem mexer nos arquivos que você tem agora
++git branch recuperado abc1234
++
++# Ou volte a branch atual para ele (cuidado: --hard descarta mudanças não commitadas)
+ git reset --hard abc1234
+@@ -122,3 +136,26 @@ git reset --hard abc1234
+ 
+-> **✅ Você quase nunca perde trabalho no Git:** o reflog guarda o histórico de todas as suas operações por **90 dias** por padrão. Antes de entrar em pânico por um reset ou rebase errado, sempre consulte o reflog primeiro.
++**Exemplo real:** você rodou `git reset --hard HEAD~1` e o commit `feat: adiciona rodape` sumiu do `git log`. O reflog ainda o guarda:
++
++```text
++$ git log --oneline
++9fd3957 feat: adiciona login
++29ff369 feat: pagina inicial
++
++$ git reflog
++9fd3957 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1
++83bdca2 HEAD@{1}: commit: feat: adiciona rodape        <- o commit "perdido"
++9fd3957 HEAD@{2}: commit: feat: adiciona login
++29ff369 HEAD@{3}: commit (initial): feat: pagina inicial
++
++$ git branch recuperado 83bdca2      # ou: git reset --hard HEAD@{1}
++```
++
++> **✅ O reflog salva commits:** ele guarda cada posição do `HEAD` por **90 dias** (`gc.reflogExpire`). Para commits que ficaram "soltos", sem nenhuma branch apontando para eles (como o do exemplo acima), o prazo é de **30 dias** (`gc.reflogExpireUnreachable`). Antes de entrar em pânico por um reset ou rebase errado, consulte o reflog primeiro.
++
++> **⚠️ O que o reflog NÃO salva:**
++>
++> - **Mudanças que nunca foram commitadas.** Se você editou um arquivo e rodou `git restore .` ou `git reset --hard`, não há nada no reflog para devolver.
++> - **Commits de outro computador ou de um clone novo.** O reflog é local: ele não vai para o GitHub.
++>
++> *Último recurso:* se o arquivo chegou a passar por `git add`, o Git guardou o conteúdo, e `git fsck --lost-found` pode achá-lo em `.git/lost-found/other/` (só o conteúdo, sem o nome do arquivo, e só até o `git gc` limpar, cerca de 2 semanas depois). Não conte com isso: na dúvida, faça commit.
+ 
+diff --git a/08-Referencia_Rapida.md b/08-Referencia_Rapida.md
+index fefcf59..c1a821b 100644
+--- a/08-Referencia_Rapida.md
++++ b/08-Referencia_Rapida.md
+@@ -92,3 +92,3 @@ Enquanto as partes anteriores são para **estudar**, esta parte foi feita para *
+ | `git restore <arquivo>` | Desfazer mudanças não commitadas em um arquivo |
+-| `git restore .` | Desfazer todas as mudanças não commitadas |
++| `git restore .` | Desfazer todas as mudanças não commitadas (⚠️ sem volta) |
+ | `git reset HEAD~1` | Desfazer último commit (mantém os arquivos) |
+@@ -157,5 +157,6 @@ jobs:
+ |---|---|
+-| Quero desfazer mudanças que ainda não commitei | `git restore .` ou `git restore <arquivo>` |
++| Quero desfazer mudanças que ainda não commitei | `git restore .` ou `git restore <arquivo>` (⚠️ sem volta) |
+ | Quero desfazer o último commit, mantendo as alterações | `git reset --soft HEAD~1` |
+-| Apaguei tudo por acidente com `--hard` | `git reflog` → `git reset --hard <hash>` |
++| Perdi um **commit** (`reset --hard` ou rebase errado) | `git reflog` → `git branch recuperado <hash>` |
++| Perdi mudanças que **nunca commitei** (`restore .` ou `reset --hard`) | ⚠️ O Git não guarda isso. Se chegou a passar por `git add`, tente `git fsck --lost-found`. Senão, procure no histórico local do editor (no VS Code, a visão Timeline) |
+ | Fiz commit com mensagem errada | `git commit --amend` |
+diff --git a/10-Apendice_D_Solucoes_Detalhadas.md b/10-Apendice_D_Solucoes_Detalhadas.md
+index 5790b70..11aec52 100644
+--- a/10-Apendice_D_Solucoes_Detalhadas.md
++++ b/10-Apendice_D_Solucoes_Detalhadas.md
+@@ -133,3 +133,4 @@ git commit -m "feat: adiciona nova funcionalidade (corrigida)"
+ 
+-# Alternativa radical — apaga tudo sem recuperação:
++# Alternativa radical — descarta o commit E as mudanças dos arquivos.
++# O commit ainda pode ser resgatado pelo git reflog; mudanças não commitadas, não.
+ # git reset --hard HEAD~1
+@@ -141,3 +142,3 @@ git commit -m "feat: adiciona nova funcionalidade (corrigida)"
+ 
+-> *`--soft` é a opção segura: desfaz o commit mas mantém o trabalho. Use `--hard` apenas quando tiver certeza absoluta de que quer apagar as mudanças.*
++> *`--soft` é a opção segura: desfaz o commit mas mantém o trabalho. Use `--hard` apenas quando tiver certeza absoluta de que quer apagar as mudanças. Lembre: o `git reflog` só recupera **commits**, nunca mudanças que não foram commitadas.*
+ 
+diff --git a/cheatsheet-git.md b/cheatsheet-git.md
+index 1ab893e..48d720d 100644
+--- a/cheatsheet-git.md
++++ b/cheatsheet-git.md
+@@ -275,3 +275,3 @@ git reset --hard HEAD~1   # desfaz o commit e apaga as mudanças ⚠️
+ 
+-> **⚠️ `--hard` é irreversível.** Em caso de acidente, consulte `git reflog` antes de entrar em pânico.
++> **⚠️ `--hard` apaga as mudanças não commitadas, sem volta.** Um commit descartado ainda pode ser resgatado com `git reflog` (por até 30 dias, se ficou solto); mudanças que nunca foram commitadas, não.
+ | Guardar trabalho temporariamente | `git stash` |
+-- 
+2.43.0
+

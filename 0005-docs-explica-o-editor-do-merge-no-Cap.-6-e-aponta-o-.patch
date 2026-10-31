@@ -1,0 +1,65 @@
+From 24c20fe9ba92b978b6c579fc3d15ad571f30d1be Mon Sep 17 00:00:00 2001
+From: Esron <esron@example.com>
+Date: Sat, 31 Oct 2026 12:41:25 +0000
+Subject: [PATCH] docs: explica o editor do merge no Cap. 6 e aponta o Ex. 04
+ para ele
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Cap. 6: como salvar e fechar o editor no merge commit (VS Code, Vim, nano) e o que fazer com mensagem vazia. Ex. 04: troca a tabela e o aviso duplicados por uma referência ao Capítulo 6. Depende do patch 0001.
+---
+ 05-Colaboracao.md                    | 20 +++++++++++++++++++-
+ 10-Apendice_D_Solucoes_Detalhadas.md | 10 +---------
+ 2 files changed, 20 insertions(+), 10 deletions(-)
+
+diff --git a/05-Colaboracao.md b/05-Colaboracao.md
+index e8a9d29..f590dad 100644
+--- a/05-Colaboracao.md
++++ b/05-Colaboracao.md
+@@ -101,2 +101,20 @@ Existem dois resultados comuns após um merge:
+ 
++#### O merge commit abre o editor de texto: como salvar e fechar
++
++No fast-forward nada abre, porque não nasce nenhum commit. Já o **merge commit** precisa de uma mensagem, e o Git a pede no editor de texto. Nas versões mais recentes do Git, o terminal mostra `hint: Waiting for your editor to close the file...` e o VS Code (configurado na Parte 0 com `core.editor "code --wait"`) abre um arquivo com uma mensagem sugerida, como `Merge branch 'feature/login'`. As linhas que começam com `#` são só instruções, e o Git as ignora.
++
++1. **(Opcional)** Troque a primeira linha por uma mensagem sua.
++2. **Salve** o arquivo: `Ctrl+S` (no macOS, `Cmd+S`).
++3. **Feche a aba** do arquivo: `Ctrl+W` (no macOS, `Cmd+W`). Por causa do `--wait`, o Git só continua depois que você fecha a aba.
++
++Fechar a aba sem mudar nada é seguro: o merge conclui com a mensagem sugerida.
++
++| Editor | Para salvar e sair |
++|---|---|
++| VS Code (Parte 0) | `Ctrl+S` e depois fechar a aba com `Ctrl+W` |
++| Vim (comum quando nenhum editor foi configurado) | `Esc`, depois digite `:wq` e `Enter` |
++| nano | `Ctrl+O`, `Enter` (confirma o nome do arquivo) e `Ctrl+X` |
++
++> **⚠️ Se você apagar toda a mensagem e salvar,** o Git não conclui o merge: aparece `error: Empty commit message.` seguido de `Not committing merge; use 'git commit' to complete the merge.` O merge fica **pela metade**. Você tem duas saídas: `git commit` (abre o editor de novo, com a mensagem sugerida) para concluir, ou `git merge --abort` para desfazer tudo e voltar ao estado de antes do merge.
++
+ ### 02 — Conflitos de merge: o que acontece na vida real
+@@ -123,3 +141,3 @@ function calcularDesconto(valor) {
+ 4. Rode `git add nome-do-arquivo`.
+-5. Rode `git commit` — o Git já sugere uma mensagem padrão para conflitos.
++5. Rode `git commit`. O editor abre com uma mensagem padrão para o merge: salve e feche a aba (veja a seção 01).
+ 
+diff --git a/10-Apendice_D_Solucoes_Detalhadas.md b/10-Apendice_D_Solucoes_Detalhadas.md
+index fd533e4..c290c30 100644
+--- a/10-Apendice_D_Solucoes_Detalhadas.md
++++ b/10-Apendice_D_Solucoes_Detalhadas.md
+@@ -201,11 +201,3 @@ A primeira linha é a mensagem sugerida. As linhas que começam com `#` são só
+ 
+-Se o seu editor não for o VS Code, o jeito de salvar e sair muda:
+-
+-| Editor | Para salvar e sair |
+-|---|---|
+-| VS Code (Parte 0) | `Ctrl+S` e depois fechar a aba com `Ctrl+W` |
+-| Vim (comum quando nenhum editor foi configurado) | `Esc`, depois digite `:wq` e `Enter` |
+-| nano | `Ctrl+O`, `Enter` (confirma o nome do arquivo) e `Ctrl+X` |
+-
+-> **⚠️ Se você apagar toda a mensagem e salvar,** o Git não conclui o merge: aparece `error: Empty commit message.` seguido de `Not committing merge; use 'git commit' to complete the merge.` O merge fica **pela metade** (o `github.txt` aparece como arquivo novo no `git status`). Você tem duas saídas: `git commit` (abre o editor de novo, com a mensagem sugerida) para concluir, ou `git merge --abort` para desfazer tudo e voltar ao estado de antes do merge.
++> **📖 Usa outro editor (Vim ou nano) ou apagou a mensagem sem querer?** A tabela de atalhos e o que fazer nesse caso estão no Capítulo 6, seção 01.
+ 
+-- 
+2.43.0
+
