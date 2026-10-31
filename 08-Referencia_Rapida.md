@@ -177,6 +177,7 @@ jobs:
 | Mensagem de erro | O que fazer |
 |---|---|
 | `fatal: refusing to merge unrelated histories` | `git merge --allow-unrelated-histories` |
+| `fatal: Need to specify how to reconcile divergent branches` (a mensagem pode aparecer em português) | Você e o GitHub têm commits diferentes e o Git não sabe se deve juntar ou reaplicar. Nada foi alterado. Configure uma vez com `git config --global pull.rebase false` e repita o `git pull` (ou use `git pull --no-rebase` só desta vez) |
 | `Everything up-to-date` mas há mudanças | Verifique a branch atual: `git branch` |
 | `remote: Support for password authentication was removed` ou `fatal: Authentication failed` | O GitHub não aceita a senha da conta. Use login pelo navegador, `gh auth login`, SSH ou token (Capítulo 3, seção 02) |
 | `git@github.com: Permission denied (publickey)` | A chave SSH não está no GitHub ou não foi encontrada. Teste com `ssh -T git@github.com` e confira em Settings → SSH and GPG keys |

@@ -114,9 +114,14 @@ git config --global core.editor "code --wait"
 
 # Ativa cores no terminal
 git config --global color.ui auto
+
+# Como o "git pull" junta o seu trabalho com o do GitHub quando os dois mudaram (merge)
+git config --global pull.rebase false
 ```
 
 > **💡 O que essa configuração faz (e o que não faz):** `init.defaultBranch` só vale para repositórios **novos**, criados com `git init`. Ela não renomeia repositórios que você já tem e **não interfere nos projetos que você clona**: o `git clone` sempre traz a branch que o servidor definiu como padrão. Para conferir, rode `git config --global --get init.defaultBranch` (deve mostrar `main`). Ela exige Git 2.28 ou mais novo.
+
+> **💡 Para que serve o `pull.rebase`:** quando você e o GitHub (ou outro computador seu) fizeram commits diferentes, o `git pull` precisa saber como juntá-los. Sem essa configuração, ele para com `fatal: Need to specify how to reconcile divergent branches` e não faz nada. Com `false`, ele **junta os dois lados com um merge**, que é o que o livro ensina no Capítulo 6 (o editor abre para a mensagem do merge: veja como salvar e fechar na seção 01 do Capítulo 6). O erro só aparece quando os dois lados têm commits novos; se só o GitHub avançou, o `git pull` funciona de qualquer jeito. A alternativa `true` reaplica os seus commits por cima (rebase): veja o alias `pullr` no Apêndice B.
 
 ---
 
@@ -166,6 +171,7 @@ git status
 | **Terminal padrão** | Git Bash no VS Code | Facilita usar comandos Git |
 | **Branch padrão** | `init.defaultBranch main` | Padrão atual do GitHub |
 | **Editor padrão** | `core.editor "code --wait"` | Commits e rebase abrem no VS Code |
+| **Como o pull junta mudanças** | `pull.rebase false` | Evita o erro `divergent branches` |
 
 ---
 

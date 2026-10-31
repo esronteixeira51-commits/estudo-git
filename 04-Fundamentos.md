@@ -146,7 +146,7 @@ Faça no navegador:
 
 Copie a URL do repositório gerada pelo GitHub (formato: `https://github.com/SEU-USUARIO/treino-git.git`).
 
-> **⚠️ Por que sem README?** Se o GitHub criar o README e você já tiver commits locais, os dois lados passam a ter históricos independentes. O primeiro `git push` é rejeitado (`! [rejected] main -> main (fetch first)`), o `git pull` reclama de `divergent branches` e, ao tentar mesclar, o Git recusa com `fatal: refusing to merge unrelated histories`. Repositório vazio no GitHub evita o problema. Se já aconteceu, veja o Capítulo 10.
+> **⚠️ Por que sem README?** Se o GitHub criar o README e você já tiver commits locais, os dois lados passam a ter históricos independentes. O primeiro `git push` é rejeitado (`! [rejected] main -> main (fetch first)`), o `git pull` recusa com `fatal: refusing to merge unrelated histories` (se você ainda não configurou o `pull.rebase` da Parte 0, ele antes reclama de `divergent branches`). Repositório vazio no GitHub evita o problema. Se já aconteceu, veja o Capítulo 10.
 
 ### 02 — Conectando e enviando o código
 
