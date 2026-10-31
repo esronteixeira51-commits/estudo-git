@@ -116,6 +116,8 @@ git config --global core.editor "code --wait"
 git config --global color.ui auto
 ```
 
+> **💡 O que essa configuração faz (e o que não faz):** `init.defaultBranch` só vale para repositórios **novos**, criados com `git init`. Ela não renomeia repositórios que você já tem e **não interfere nos projetos que você clona**: o `git clone` sempre traz a branch que o servidor definiu como padrão. Para conferir, rode `git config --global --get init.defaultBranch` (deve mostrar `main`). Ela exige Git 2.28 ou mais novo.
+
 ---
 
 ## 06 — Extensões essenciais do VS Code para Git

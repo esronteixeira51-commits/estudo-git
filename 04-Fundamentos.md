@@ -146,6 +146,8 @@ Faça no navegador:
 
 Copie a URL do repositório gerada pelo GitHub (formato: `https://github.com/SEU-USUARIO/treino-git.git`).
 
+> **⚠️ Por que sem README?** Se o GitHub criar o README e você já tiver commits locais, os dois lados passam a ter históricos independentes. O primeiro `git push` é rejeitado (`! [rejected] main -> main (fetch first)`), o `git pull` reclama de `divergent branches` e, ao tentar mesclar, o Git recusa com `fatal: refusing to merge unrelated histories`. Repositório vazio no GitHub evita o problema. Se já aconteceu, veja o Capítulo 10.
+
 ### 02 — Conectando e enviando o código
 
 ```bash
@@ -161,6 +163,8 @@ git push -u origin main
 
 > **✅ Seu projeto está no GitHub!** A flag `-u` no `git push -u origin main` configura o rastreamento automático. Nos próximos pushes, basta digitar `git push` — sem precisar especificar o remote e o branch toda vez.
 
+> **💡 Por que `git branch -M main` se eu já configurei a Parte 0?** Com a configuração da Parte 0, seus repositórios novos já nascem em `main` e esse comando não muda nada. Ele é um seguro para repositórios criados antes da configuração ou em outro computador, onde a branch inicial pode ter saído como `master`. Para ver o nome atual, use `git branch --show-current`.
+
 ### 03 — Clonando em outro computador
 
 Para baixar o projeto em outro computador ou pasta:
@@ -168,6 +172,27 @@ Para baixar o projeto em outro computador ou pasta:
 ```bash
 git clone https://github.com/SEU-USUARIO/treino-git.git
 ```
+
+### 04 — E se o projeto que eu clonei usa `master`?
+
+Projetos mais antigos ainda usam `master` como branch principal. **Você não precisa mudar nenhuma configuração:** o `git clone` traz a branch que o servidor definiu como padrão, e o seu `init.defaultBranch` é ignorado. Basta trabalhar com o nome que o projeto usa.
+
+```bash
+git clone https://github.com/alguem/projeto-antigo.git
+cd projeto-antigo
+
+git branch --show-current                      # a branch que veio no clone (ex.: master)
+git remote show origin | grep "HEAD branch"    # a branch padrão no servidor
+```
+
+| Situação | O que fazer |
+|---|---|
+| Criar sua branch de trabalho | `git switch -c feature/minha-melhoria` (ela sai da branch em que você está) |
+| Primeiro envio dessa branch | `git push -u origin feature/minha-melhoria`; depois disso, só `git push` |
+| Atualizar a branch principal | `git switch master` → `git pull` |
+| Vontade de renomear `master` para `main` | **Não renomeie projeto de terceiros:** a decisão é do dono. Renomeando só no seu computador, o `git push origin main` cria uma branch nova no servidor em vez de atualizar a `master` |
+
+> **💡 Dica:** usar `git push` e `git pull` sem escrever o nome da branch evita erro de digitação entre projetos que usam `main` e `master`. Funciona porque o clone (ou o `-u` do primeiro push) já liga a sua branch à branch remota.
 
 ---
 

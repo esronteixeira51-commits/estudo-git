@@ -212,6 +212,22 @@ git push origin master
 git push origin --delete main
 ```
 
+**Como evitar:** quando o projeto nasce no seu computador, crie o repositório no GitHub **vazio**, sem README (Capítulo 3). Quando ele nasce no GitHub, use `git clone`.
+
+**Migrando um repositório seu de `master` para `main`:**
+
+1. No GitHub, abra a lista de branches do repositório, abra o menu ao lado de `master` e clique em **Rename branch**. Digite `main`. O GitHub atualiza sozinho as proteções de branch e os pull requests abertos.
+2. No seu computador, atualize o clone:
+
+```bash
+git branch -m master main
+git fetch origin
+git branch -u origin/main main
+git remote set-head origin -a
+```
+
+> **⚠️ Se mais pessoas usam o repositório,** cada uma precisa rodar esses mesmos quatro comandos depois da renomeação (o GitHub mostra esse aviso na página inicial do repositório). Workflows do GitHub Actions que citam `branches: [master]` também precisam ser atualizados.
+
 ---
 
 ### 03 — Removendo um commit já enviado ao GitHub
