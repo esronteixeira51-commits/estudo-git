@@ -116,14 +116,20 @@ Chegamos ao nível que as empresas esperam de um desenvolvedor pleno ou sênior.
 
 ### 01 — Proteção da branch main
 
-No GitHub, você pode configurar **Branch Protection Rules** para blindar a branch principal contra alterações acidentais:
+No GitHub, você pode configurar regras para blindar a branch principal contra alterações acidentais. Há dois recursos para isso: as **Branch Protection Rules** (regras de proteção de branch, hoje chamadas de "clássicas") e os **Rulesets** (conjuntos de regras), o caminho mais novo e flexível. Nos dois, você pode, por exemplo:
 
 - Exigir Pull Request aprovado por pelo menos um revisor
 - Exigir que os testes (status checks) passem antes do merge
-- Impedir push direto na `main` — mesmo do dono do repositório
+- Impedir push direto na `main`
 - Exigir histórico linear (sem merge commits diretos)
 
-> **Como configurar:** vá em **Settings → Branches → Branch protection rules → Add rule**. Digite `main` no nome da branch e marque as opções desejadas. A partir daí, nenhum código entra na `main` sem passar pelo processo definido.
+> **⚠️ Atenção ao dono do repositório:** por padrão, as regras de Pull Request e de status checks **não valem para quem tem permissão de administrador**, que é o seu caso num repositório seu. Você continua conseguindo dar push direto na `main`. Para a regra valer **também para você**, marque **Do not allow bypassing the above settings** (nas Branch Protection Rules) ou não adicione ninguém à **Bypass list** (nos Rulesets). Já o force push e a exclusão da branch ficam bloqueados para todos, administradores incluídos, a menos que você os habilite.
+
+> **Como configurar uma Branch Protection Rule:** vá em **Settings → Branches**. Em "Branch protection rules", clique em **Add classic branch protection rule**. Digite `main` em "Branch name pattern" e marque as opções desejadas.
+
+> **Como configurar um Ruleset:** vá em **Settings → Rules → Rulesets** e clique em **New ruleset → New branch ruleset**. Dê um nome, troque o "Enforcement status" de *Disabled* para **Active** (com *Disabled*, nada é aplicado), escolha a branch padrão como alvo e marque as regras desejadas.
+
+> **📌 Disponibilidade:** as duas opções existem em repositórios **públicos** de contas GitHub Free e em repositórios públicos e **privados** de contas Pro, Team ou Enterprise Cloud. Num repositório **privado** de uma conta gratuita, essas telas não oferecem a proteção. O GitHub também permite converter regras clássicas em Rulesets quando você quiser migrar.
 
 ---
 
@@ -206,7 +212,7 @@ Você agora sabe:
 
 - Automatizar testes, builds e deploys com GitHub Actions
 - Escrever workflows em YAML e entender cada parte da sintaxe
-- Proteger a branch `main` com Branch Protection Rules
+- Proteger a branch `main` com Branch Protection Rules ou Rulesets
 - Armazenar credenciais com segurança usando GitHub Secrets
 - Usar Dependabot, Code Scanning, GitHub CLI e CODEOWNERS
 - Aplicar as boas práticas que as melhores equipes do mercado usam
