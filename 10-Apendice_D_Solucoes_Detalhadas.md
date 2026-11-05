@@ -5,11 +5,11 @@ series: "Git & GitHub — Do zero ao nível profissional"
 author: Esron
 brand: Esron Tech Books
 exercises:
-  - "Ex. 01 — Seu Primeiro Repositório Completo"
+  - "Ex. 01 — Cartão de Visita 0.1"
   - "Ex. 02 — Trabalhando com Branches"
   - "Ex. 03 — Desfazendo um Erro"
   - "Ex. 04 — Simulando Main vs Master"
-  - "Ex. 05 — Publicando no GitHub do Zero"
+  - "Ex. 05 — Sincronizando com o GitHub"
   - "Ex. 06 — Corrigindo Remote Errado"
   - "Ex. 07 — PC Formatado: Recuperando o Projeto"
   - "Ex. 08 — Dois PCs, Um Projeto"
@@ -20,51 +20,54 @@ exercises:
 
 # Apêndice D — Soluções Detalhadas dos Exercícios Práticos
 
-Esta seção traz as soluções completas dos 11 exercícios práticos do Capítulo 15.
+Esta seção traz as soluções completas dos 11 exercícios práticos. Os enunciados dos Exercícios 01 e 05 estão no fim da Parte 1; os demais, no Capítulo 15.
 
 > **💡 Recomendação:** tente resolver cada exercício sozinho antes de consultar a solução. O aprendizado acontece no esforço — a solução aqui é para confirmar, corrigir ou desbloquear, não para substituir a tentativa.
 
 ---
 
-## Exercício 01 — Seu Primeiro Repositório Completo
+## Exercício 01 — Cartão de Visita 0.1
 
-**Situação:** você criou um projeto novo e quer versioná-lo corretamente desde o início.
+**Situação:** o seu cartão de visita já existe (Parte 1), mas está genérico e o histórico tem poucos commits.
 
-**Objetivo:** dominar o fluxo básico: inicializar, adicionar, commitar e visualizar o histórico.
+**Objetivo:** praticar o ciclo editar → `git add` → `git commit` com **commits atômicos** e mensagens no padrão Conventional Commits.
 
 ### Solução passo a passo
 
 ```bash
-# 1. Criar a pasta do projeto e entrar nela
-mkdir meu-primeiro-projeto
-cd meu-primeiro-projeto
+cd treino-git
 
-# 2. Inicializar o Git
-git init
+# 1. No VS Code, abra o index.html e, dentro de <main>, depois do primeiro parágrafo, acrescente:
+#      <h2>Habilidades</h2>
+#      <ul>
+#        <li>Git</li>
+#        <li>HTML</li>
+#        <li>CSS</li>
+#      </ul>
+#    Salve e commite SÓ esse arquivo:
+git add index.html
+git commit -m "feat: adiciona seção de habilidades"
 
-# 3. Criar os arquivos iniciais
-echo "# Meu Primeiro Projeto com Git" > README.md
-echo "<h1>Olá, Mundo!</h1>" > index.html
-touch style.css
+# 2. No style.css, acrescente ao final:  main ul { padding-left: 1.2rem; }
+git add style.css
+git commit -m "feat: estiliza a lista de habilidades"
 
-# 4. Ver o que o Git enxerga
-git status
+# 3. No README.md, escreva uma frase sobre o projeto
+git add README.md
+git commit -m "docs: descreve o projeto no README"
 
-# 5. Adicionar todos os arquivos ao staging
-git add .
-
-# 6. Fazer o primeiro commit
-git commit -m "feat: estrutura inicial do projeto (README, index e CSS)"
-
-# 7. Ver o histórico
-git log --oneline --graph
+# 4. Conferir
+git status -s
+git log --oneline
+git show --stat
 ```
 
 **✅ Resultado esperado:**
-- `git status` mostra os arquivos como "untracked" antes do `git add`
-- `git log --oneline` exibe um único commit com a mensagem definida
+- `git status -s` não mostra nada
+- `git log --oneline` exibe três commits novos, na ordem em que você os fez
+- `git show --stat` mostra **só** o `README.md` no último commit
 
-> *Todo repositório começa com `git init`, seguido de `git add` e `git commit`. Commits devem ser atômicos e ter mensagens claras.*
+> *Um commit atômico guarda uma única mudança lógica. Por isso o passo a passo usa `git add arquivo`, e não `git add .`: assim cada commit leva só o que você quer. Mais adiante, essa disciplina é o que permite desfazer (`revert`), copiar (`cherry-pick`) e reorganizar (`rebase`) um commit sem arrastar o resto junto.*
 
 ---
 
@@ -226,36 +229,43 @@ O `--no-edit` **aceita a mensagem sugerida** (`Merge branch 'main'`) sem abrir o
 
 ---
 
-## Exercício 05 — Publicando no GitHub do Zero
+## Exercício 05 — Sincronizando com o GitHub
 
-**Situação:** você tem um projeto local pronto e quer publicá-lo no GitHub pela primeira vez.
+**Situação:** o seu cartão de visita está no GitHub e no seu computador. E se o GitHub for alterado por outro caminho, como o navegador?
 
-**Objetivo:** executar o fluxo completo de conexão local → remoto.
+**Objetivo:** entender a **ida e volta** entre o computador e o GitHub: o `git push` leva as suas mudanças, e o `git pull` traz as de lá.
 
 ### Solução passo a passo
 
 ```bash
-mkdir projeto-github && cd projeto-github
-echo "# Projeto Publicado no GitHub" > README.md
-git init
+cd treino-git
+
+# 1. Conferir a conexão e se está tudo em dia
+git remote -v                    # mostra a URL do seu repositório no GitHub
+git status -sb                   # a primeira linha deve ser: ## main...origin/main
+
+# 2. No VS Code, acrescente seu nome ao README.md e salve. Depois:
 git add README.md
-git commit -m "first commit"
+git commit -m "docs: adiciona autor ao README"
+git push                         # sem "origin main": o -u do Capítulo 3 já ligou as branches
 
-# Garantir que a branch se chama main
-git branch -M main
+# 3. No GitHub (navegador): abra o README.md, clique no ícone de lápis (Edit),
+#    escreva uma linha nova e confirme com "Commit changes".
 
-# Conectar ao repositório criado no GitHub
-git remote add origin https://github.com/SEU-USUARIO/projeto-github.git
-
-# Primeiro push — configura rastreamento automático
-git push -u origin main
+# 4. De volta ao terminal:
+git fetch                        # baixa a informação, sem mexer nos seus arquivos
+git status -sb                   # agora aparece uma marca no fim, como [behind 1]
+git pull                         # traz a mudança para os seus arquivos
+git status -sb                   # de volta a: ## main...origin/main
+git log --oneline                # os dois commits: o seu e o do GitHub
 ```
 
 **✅ Resultado esperado:**
-- O repositório aparece no GitHub com o `README.md`
-- Nos próximos commits, basta `git push` — sem precisar especificar `origin main`
+- Depois do `git fetch`, `git status -sb` termina com `[behind 1]` (no Git em português, o rótulo pode aparecer traduzido)
+- Depois do `git pull`, o `README.md` mostra a linha escrita no navegador, e a primeira linha volta a ser só `## main...origin/main`
+- `git log --oneline` mostra os dois commits
 
-> *Sempre renomeie para `main` antes do primeiro push. O `-u` no `git push -u` configura o rastreamento automático e economiza digitação nos próximos pushes.*
+> *O Git e o GitHub são coisas separadas: o GitHub só muda no seu computador quando você pede, com `git pull`. O `git fetch` só atualiza o que o Git sabe sobre o GitHub (por isso o `[behind 1]` aparece antes do `pull`). Se o `git push` pedir login, veja a seção de autenticação do Capítulo 3.*
 
 ---
 
