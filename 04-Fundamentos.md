@@ -69,6 +69,8 @@ Você pode usar Git sem GitHub, mas quase ninguém faz isso hoje. Juntos, eles f
 
 Vamos colocar a mão na massa. Abra o VS Code, crie uma pasta chamada `treino-git` e abra o terminal integrado (**Ctrl + `**).
 
+Ao longo do livro, essa pasta vira o seu **cartão de visita**: um site de uma página que você vai construir, versionar e, na Parte 4, publicar na internet.
+
 ### 01 — Criando o repositório
 
 ```bash
@@ -84,9 +86,44 @@ git init
 
 ### 02 — Criando arquivos e verificando o status
 
+O site usa apenas HTML e CSS, sem nada para instalar: o foco aqui é o Git, e o site é o projeto que você vai versionar.
+
+Primeiro, crie o `README.md` pelo terminal:
+
 ```bash
-echo "# Meu Primeiro Projeto com Git" > README.md
-echo "<h1>Olá, mundo!</h1>" > index.html
+echo "# Meu Cartão de Visita" > README.md
+```
+
+Agora, no VS Code, crie um arquivo chamado `index.html` (**File → New File**), cole o conteúdo abaixo e salve com `Ctrl+S`:
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meu cartão de visita</title>
+</head>
+<body>
+  <header>
+    <h1>Seu Nome</h1>
+    <p>Estudando Git e GitHub</p>
+    <nav><a href="#inicio">Início</a></nav>
+  </header>
+  <main id="inicio">
+    <h2>Olá, mundo!</h2>
+    <p>Este é o meu primeiro projeto com Git.</p>
+  </main>
+  <footer>
+    <p>Feito com Git e GitHub</p>
+  </footer>
+</body>
+</html>
+```
+
+De volta ao terminal:
+
+```bash
 git status
 ```
 
@@ -108,6 +145,8 @@ Agora os arquivos estão na área de preparação (staging area). É como se voc
 ```bash
 git commit -m "feat: estrutura inicial do projeto"
 ```
+
+> **💡 Por que `feat:`?** É o padrão de mensagens que você vai conhecer no Capítulo 4. Por enquanto, apenas copie.
 
 > **O que é um commit?** Um commit é uma fotografia do seu projeto naquele momento. Cada commit fica salvo no histórico para sempre — você pode voltar para qualquer um deles quando quiser.
 
@@ -141,8 +180,11 @@ Faça no navegador:
 1. Acesse github.com e faça login.
 2. Clique em **New repository**.
 3. Dê o nome **treino-git**.
-4. **Não** marque "Add a README file".
-5. Clique em **Create repository**.
+4. Em **Visibility**, escolha **Public**.
+5. **Não** marque "Add a README file".
+6. Clique em **Create repository**.
+
+> **🌐 Por que público?** O cartão de visita foi feito para ser visto, e na Parte 4 você vai publicá-lo na internet com o GitHub Pages. Em contas gratuitas, o Pages e as regras de proteção de branch só funcionam em repositórios públicos (quem tem plano pago pode usar um privado). Como tudo o que você enviar fica visível para qualquer pessoa, **nunca** commite senhas, tokens ou dados pessoais. Por ora, o projeto só tem o `README.md` e o `index.html`.
 
 Copie a URL do repositório gerada pelo GitHub (formato: `https://github.com/SEU-USUARIO/treino-git.git`).
 
@@ -292,6 +334,108 @@ git add .gitignore
 git commit -m "chore: adiciona .gitignore"
 ```
 
+### 03 — Evoluindo o cartão de visita
+
+Agora vamos dar forma ao site. Cada mudança lógica vira **um commit separado**: isso se chama **commit atômico**, e facilita revisar, desfazer e entender o histórico depois.
+
+> **🧪 Experimente agora**
+>
+> **1) O estilo.** No VS Code, crie o arquivo `style.css` com este conteúdo:
+>
+> ```css
+> body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+> header { border-bottom: 2px solid #ddd; margin-bottom: 1.5rem; }
+> nav a { margin-right: 1rem; }
+> footer { margin-top: 2rem; color: #666; font-size: 0.9rem; }
+> ```
+>
+> No `index.html`, dentro do `<head>`, logo abaixo da linha `<title>`, acrescente:
+>
+> ```html
+> <link rel="stylesheet" href="style.css">
+> ```
+>
+> Salve os dois arquivos e faça o commit:
+>
+> ```bash
+> git add style.css index.html
+> git commit -m "feat: adiciona estilo ao cartão de visita"
+> ```
+>
+> **2) O seu conteúdo.** No `index.html`, troque `Seu Nome` pelo seu nome e `Estudando Git e GitHub` por uma frase sua. Depois:
+>
+> ```bash
+> git add index.html
+> git commit -m "feat: personaliza nome e apresentação"
+> ```
+>
+> **3) Envie para o GitHub e confira o histórico:**
+>
+> ```bash
+> git push
+> git log --oneline
+> ```
+>
+> **Resultado esperado:** o `git log --oneline` mostra os 4 commits (o inicial, o `.gitignore`, o estilo e o seu conteúdo), e o site no GitHub já mostra os arquivos novos. Dê um clique duplo no `index.html`, na pasta do projeto, para ver o cartão de visita no navegador.
+
+> **💡 Por que só `git push`?** O `-u` do Capítulo 3 ligou a sua branch local à branch `main` do GitHub, então não precisa escrever `origin main` de novo.
+
+---
+
+## 🧪 Prática da Parte 1
+
+Hora de consolidar. Tente resolver os dois exercícios **sem olhar** a solução: o aprendizado está no esforço. Se travar, o passo a passo está no **Apêndice D**.
+
+### Exercício 01 — Cartão de visita 0.1
+
+**Situação:** o seu cartão de visita já existe, mas está genérico e o histórico tem poucos commits.
+
+**Objetivo:** praticar o ciclo editar → `git add` → `git commit` com **commits atômicos** e mensagens no padrão Conventional Commits.
+
+**Sua missão:**
+
+1. No `index.html`, dentro de `<main>`, acrescente uma seção **Habilidades**: um título `<h2>` e uma lista `<ul>` com três itens.
+2. No `style.css`, acrescente uma regra para deixar a lista mais bonita.
+3. No `README.md`, descreva o projeto em uma frase.
+4. Faça **três commits separados**, um para cada mudança, com os prefixos `feat:`, `feat:` e `docs:`.
+
+**✅ Como saber que deu certo:**
+
+- `git status -s` não mostra nada (nenhuma mudança pendente).
+- `git log --oneline` mostra três commits novos, cada um com a sua mensagem.
+- `git show --stat` no último commit lista **só** o `README.md`.
+
+### Exercício 05 — Sincronizando com o GitHub
+
+**Situação:** o seu cartão de visita está no GitHub e no seu computador. E se o GitHub for alterado por outro caminho, como o navegador?
+
+**Objetivo:** entender a **ida e volta** entre o computador e o GitHub: o `git push` leva as suas mudanças, e o `git pull` traz as de lá.
+
+**Sua missão:**
+
+1. Confira com `git remote -v` e `git status -sb` que o projeto está conectado e em dia com o GitHub.
+2. Acrescente o seu nome ao `README.md`, faça o commit e envie com `git push`, sem escrever `origin main`.
+3. No GitHub, abra o `README.md`, clique no ícone de lápis, escreva uma linha nova e confirme com **Commit changes**.
+4. De volta ao terminal, rode `git fetch` e depois `git status -sb`. Então traga a mudança com `git pull`.
+
+**✅ Como saber que deu certo:**
+
+- Depois do `git fetch`, a primeira linha de `git status -sb` ganha uma marca no fim, como `[behind 1]` (o GitHub tem 1 commit que você ainda não tem; no Git em português, o rótulo pode aparecer traduzido).
+- Depois do `git pull`, a linha volta a ser só `## main...origin/main`, e o `README.md` mostra o texto escrito no navegador.
+- `git log --oneline` mostra os dois commits: o seu e o do GitHub.
+
+### ✅ Checkpoint: faça sem consultar
+
+Num terminal novo, sem abrir o livro, tente cada item. Se travar, volte ao trecho indicado.
+
+| # | Desafio | Se travar, revise |
+|---|---|---|
+| 1 | Em uma pasta vazia, criar um repositório, um arquivo e o primeiro commit com mensagem no padrão Conventional Commits | Capítulo 2, seção 03 |
+| 2 | Mostrar o histórico com uma linha por commit | Capítulo 2, seção 03 |
+| 3 | Explicar a diferença entre Working Directory, Staging Area e repositório local | Capítulo 2, seção 04 |
+| 4 | Criar um `.gitignore` que ignore `*.log` e `.env` e provar que o `git status` não lista um arquivo `teste.log` | Capítulo 4, seção 02 |
+| 5 | Dar um exemplo de mensagem de commit boa e um de ruim | Capítulo 4, seção 01 |
+
 ---
 
 ## ✅ Fim da Parte 1
@@ -305,9 +449,11 @@ Você agora já sabe:
 - Autenticar no GitHub (navegador, GitHub CLI, SSH ou token)
 - Escrever mensagens de commit profissionais
 - Ignorar arquivos desnecessários com `.gitignore`
+- Montar o seu cartão de visita com commits atômicos
+- Sincronizar mudanças com o GitHub usando `push` e `pull`
 
 ---
 
 ## Próximo passo
 
-Vá para a **Parte 2 — Colaboração**, onde você vai aprender a trabalhar com branches — o recurso que faz o Git brilhar de verdade.
+Vá para a **Parte 2 — Colaboração**, onde você vai aprender a trabalhar com branches — o recurso que faz o Git brilhar de verdade. O seu cartão de visita vai ganhar as seções **Sobre** e **Contato**, cada uma desenvolvida na sua própria branch.
