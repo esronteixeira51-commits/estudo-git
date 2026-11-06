@@ -6,7 +6,7 @@ author: Esron
 brand: Esron Tech Books
 exercises:
   - "Ex. 01 — Cartão de Visita 0.1"
-  - "Ex. 02 — Trabalhando com Branches"
+  - "Ex. 02 — Branches no Cartão de Visita"
   - "Ex. 03 — Desfazendo um Erro"
   - "Ex. 04 — Simulando Main vs Master"
   - "Ex. 05 — Sincronizando com o GitHub"
@@ -14,13 +14,13 @@ exercises:
   - "Ex. 07 — PC Formatado: Recuperando o Projeto"
   - "Ex. 08 — Dois PCs, Um Projeto"
   - "Ex. 09 — Equipe com Arquivos Diferentes"
-  - "Ex. 10 — Conflito no Mesmo Arquivo: Resolução Avançada"
-  - "Ex. 11 — Fork + Pull Request: Fluxo Open Source"
+  - "Ex. 10 — Conflito de Verdade"
+  - "Ex. 11 — Fork + Pull Request de Verdade"
 ---
 
 # Apêndice D — Soluções Detalhadas dos Exercícios Práticos
 
-Esta seção traz as soluções completas dos 11 exercícios práticos. Os enunciados dos Exercícios 01 e 05 estão no fim da Parte 1; os demais, no Capítulo 15.
+Esta seção traz as soluções completas dos 11 exercícios práticos. Os enunciados dos Exercícios 01 e 05 estão no fim da Parte 1; os dos Exercícios 02, 09, 10 e 11, no fim da Parte 2; os demais, no Capítulo 15.
 
 > **💡 Recomendação:** tente resolver cada exercício sozinho antes de consultar a solução. O aprendizado acontece no esforço — a solução aqui é para confirmar, corrigir ou desbloquear, não para substituir a tentativa.
 
@@ -71,42 +71,52 @@ git show --stat
 
 ---
 
-## Exercício 02 — Trabalhando com Branches
+## Exercício 02 — Branches no Cartão de Visita
 
-**Situação:** você precisa desenvolver uma nova página sem afetar o código principal.
+**Situação:** você quer adicionar uma seção nova ao site sem mexer na `main` até ter certeza de que ela está pronta.
 
-**Objetivo:** praticar criação, desenvolvimento e integração de branches.
+**Objetivo:** repetir sozinho o ciclo branch → commit → merge → limpeza.
 
 ### Solução passo a passo
 
 ```bash
-# 1. Criar e mudar para a branch da feature
-git switch -c feature/pagina-sobre
-
-# 2. Desenvolver na branch
-echo "## Sobre Nós" >> README.md
-echo "<section><h2>Sobre o Projeto</h2></section>" > sobre.html
-git add .
-git commit -m "feat: adiciona página sobre"
-
-# 3. Voltar para main e integrar
+cd treino-git
 git switch main
-git merge feature/pagina-sobre
+git pull                              # começa em dia com o GitHub
 
-# 4. Deletar a branch após o merge
-git branch -d feature/pagina-sobre
+# 1. Criar e mudar para a branch da feature
+git switch -c feature/projetos
+
+# 2. No VS Code, no index.html, dentro de <main>, logo abaixo da seção Sobre, acrescente:
+#      <section id="projetos">
+#        <h2>Projetos</h2>
+#        <ul>
+#          <li>Este cartão de visita</li>
+#          <li>Meu segundo projeto</li>
+#        </ul>
+#      </section>
+git add index.html
+git commit -m "feat: adiciona seção de projetos"
+
+# 3. Voltar para a main e integrar
+git switch main
+git merge feature/projetos            # fast-forward: o editor não abre
+
+# 4. Deletar a branch e enviar ao GitHub
+git branch -d feature/projetos
+git push
 
 # 5. Verificar o resultado
+git branch
 git log --oneline --graph
-ls
 ```
 
 **✅ Resultado esperado:**
-- O arquivo `sobre.html` só aparece na `main` após o merge
-- O grafo do `git log` mostra as branches se unindo no commit de merge
-- `git branch` não lista mais a `feature/pagina-sobre`
+- `git branch` lista só a `main`
+- `git log --oneline --graph` mostra o commit da seção na `main`
+- O merge foi fast-forward (nenhum editor abriu) e a seção aparece no navegador
 
-> *Branches permitem trabalhar em paralelo com segurança. Nunca desenvolva diretamente na `main` — crie uma branch para cada funcionalidade.*
+> *Branches permitem trabalhar em paralelo com segurança. Nunca deixe código inacabado na `main`: crie uma branch para cada funcionalidade e só junte quando estiver pronta.*
 
 ---
 
@@ -370,146 +380,159 @@ git pull origin feature/tarefa-do-dia
 
 ## Exercício 09 — Equipe com Arquivos Diferentes
 
-**Situação:** duas pessoas do time editaram arquivos diferentes ao mesmo tempo.
+**Situação:** duas pessoas do time trabalham no mesmo projeto ao mesmo tempo, mas em arquivos diferentes. Você vai interpretar as duas.
 
-**Objetivo:** entender como o Git resolve merges automáticos sem conflito.
+**Objetivo:** ver o Git juntar o trabalho sozinho, sem conflito.
 
-### Simulação
+### Solução passo a passo
 
 ```bash
-# Pessoa A — trabalha em frontend/
-git switch -c feature/pessoa-a
-echo "<nav>Menu</nav>" > frontend/navbar.html
-git add . && git commit -m "feat: adiciona navbar"
-git switch main && git merge feature/pessoa-a
-git push origin main
+# Preparação: a Pessoa B é um segundo clone, ao lado do treino-git
+cd ..
+git clone https://github.com/SEU-USUARIO/treino-git.git treino-git-b
 
-# Pessoa B — trabalha em backend/ (sem pull antes)
-git switch -c feature/pessoa-b
-echo "def health(): return 'ok'" > backend/health.py
-git add . && git commit -m "feat: adiciona health check"
+# 1. Pessoa A (treino-git)
+cd treino-git
+git switch -c feature/cores
+# No style.css, troque a cor do rodapé: color: #666  ->  color: #444
+git add style.css
+git commit -m "feat: escurece a cor do rodapé"
 git switch main
-git pull origin main
-git merge feature/pessoa-b
-git push origin main
+git merge feature/cores               # fast-forward
+git push
+
+# 2. Pessoa B (treino-git-b), que ainda não sabe do commit da A
+cd ../treino-git-b
+git switch -c feature/readme-b
+# No README.md, acrescente uma frase em uma linha nova
+git add README.md
+git commit -m "docs: acrescenta contexto ao README"
+
+# 3. Pessoa B volta para a main, atualiza e junta
+git switch main
+git pull                              # fast-forward: traz o commit da A
+git merge feature/readme-b            # commit de merge AUTOMÁTICO (o editor abre: salve e feche)
+git push
+
+# 4. Pessoa A recebe o trabalho da B
+cd ../treino-git
+git pull
+git log --oneline --graph
 ```
 
 **✅ Resultado esperado:**
-- O `git pull` da Pessoa B cria um merge commit automático — sem conflito
-- Ambos os arquivos (`navbar.html` e `health.py`) existem na `main`
-- Nenhuma intervenção manual foi necessária
+- No passo 3, o `git pull` apenas avança (fast-forward). Quem cria o **commit de merge automático** é o `git merge`, porque a `main` andou depois que a Pessoa B criou a branch
+- Nenhum conflito: cada pessoa mexeu em um arquivo diferente
+- Nas duas pastas, o `style.css` tem a mudança da A e o `README.md` tem a da B
+- `git log --oneline --graph` mostra as duas linhas se unindo no commit `Merge branch 'feature/readme-b'`
 
-> *Quando colaboradores editam arquivos ou pastas diferentes, o Git resolve o merge sozinho. Boa divisão de responsabilidades é a melhor forma de evitar conflitos.*
+> *Quando as pessoas editam arquivos (ou trechos) diferentes, o Git resolve o merge sozinho. Dividir bem as responsabilidades é a melhor forma de evitar conflitos.*
 
 ---
 
-## Exercício 10 — Conflito no Mesmo Arquivo: Resolução Avançada
+## Exercício 10 — Conflito de Verdade
 
-**Situação:** dois colaboradores editaram a mesma função no mesmo arquivo. O Git não sabe qual versão usar.
+**Situação:** as duas pessoas editaram a **mesma linha**, e a Pessoa B esqueceu de dar `git pull` antes de trabalhar. É o conflito mais comum do dia a dia.
 
-**Objetivo:** gerar, identificar e resolver um conflito de merge manualmente.
+**Objetivo:** viver o ciclo inteiro: push rejeitado, `git pull` com conflito e resolução.
 
-### Criando a situação de conflito
+### Solução passo a passo
 
 ```bash
-mkdir conflito-equipe && cd conflito-equipe
-git init
-echo "function calcular(valor) { return valor * 0.10; }" > calculos.js
-git add . && git commit -m "feat: estrutura inicial"
+# Preparação: as pastas treino-git (Pessoa A) e treino-git-b (Pessoa B), em dia com o GitHub
 
-# Aluno A cria branch e altera para 15%
-git switch -c feature/aluno-a
-echo "function calcular(valor) { return valor * 0.15; }" > calculos.js
-git commit -am "feat: Aluno A — desconto 15%"
+# 1. Pessoa A: troque o texto do parágrafo do rodapé no index.html
+#      <p>Feito com Git e GitHub, versão da Pessoa A</p>
+cd treino-git
+git add index.html
+git commit -m "feat: rodapé da Pessoa A"     # direto na main, de propósito
+git push
 
-# Aluno B cria branch a partir da main e altera para 20%
-git switch main
-git switch -c feature/aluno-b
-echo "function calcular(valor) { return valor * 0.20; }" > calculos.js
-git commit -am "feat: Aluno B — desconto 20%"
+# 2. Pessoa B (sem dar pull): troque a MESMA linha
+#      <p>Feito com Git e GitHub, versão da Pessoa B</p>
+cd ../treino-git-b
+git add index.html
+git commit -m "feat: rodapé da Pessoa B"
+git push                                      # REJEITADO: o GitHub tem um commit que a B não tem
 
-# Merge da branch A — ok
-git switch main
-git merge feature/aluno-a
-
-# Merge da branch B — conflito!
-git merge feature/aluno-b
+# 3. Pessoa B: baixar e juntar
+git pull                                      # CONFLITO no index.html
 ```
 
-### O arquivo `calculos.js` ficará assim após o conflito
+O `index.html` da Pessoa B fica assim, com o marcador de baixo mostrando o código do commit da Pessoa A (os códigos serão diferentes no seu repositório):
 
-```
+```text
 <<<<<<< HEAD
-function calcular(valor) { return valor * 0.15; }
+    <p>Feito com Git e GitHub, versão da Pessoa B</p>
 =======
-function calcular(valor) { return valor * 0.20; }
->>>>>>> feature/aluno-b
+    <p>Feito com Git e GitHub, versão da Pessoa A</p>
+>>>>>>> ada117ff22713f11536a3528ed3fce0476fac216
 ```
 
 ### Resolvendo o conflito
 
 ```bash
-# Editar o arquivo manualmente — escolher ou combinar
-# Exemplo: decisão da equipe foi usar média (17,5%)
-echo "function calcular(valor) { return valor * 0.175; }" > calculos.js
+# 4. No VS Code, troque o bloco inteiro (marcadores incluídos) por uma linha que una as duas:
+#      <p>Feito com Git e GitHub, por duas pessoas</p>
+git add index.html                            # marca o conflito como resolvido
+git commit                                    # o editor abre com "Merge branch 'main' of ...": salve e feche
+git push                                      # agora passa
 
-# Sinalizar que o conflito foi resolvido
-git add calculos.js
-
-# Commitar a resolução
-git commit -m "fix: resolve conflito — desconto definido em 17,5%"
+# 5. Pessoa A recebe a resolução
+cd ../treino-git
+git pull
 git log --oneline --graph
 ```
 
 **✅ Resultado esperado:**
-- Os marcadores `<<<<<<`, `=======` e `>>>>>>>` somem após a edição
-- `git log --graph` mostra as três branches se convergindo
-- `calculos.js` contém a versão decidida pela equipe
+- O `git push` da Pessoa B é rejeitado com `! [rejected] main -> main (fetch first)`
+- O `git pull` mostra `CONFLICT (content): Merge conflict in index.html` (no Git em português, a mensagem aparece traduzida)
+- Os marcadores `<<<<<<<`, `=======` e `>>>>>>>` somem depois da edição
+- `git log --oneline --graph` mostra as duas linhas (A e B) se unindo no commit de merge
+- A Pessoa A fica com a linha combinada depois do `git pull`
 
-> *Conflito não é falha do Git — é falta de comunicação na equipe. A ferramenta parou para que você tome a decisão. Quanto melhor a divisão de responsabilidades, menos conflitos você verá.*
+> *Conflito não é falha do Git: é o Git pedindo que você decida. A regra de ouro para evitar o push rejeitado é simples: dê `git pull` antes de começar a trabalhar e antes de dar `git push`.*
 
 ---
 
-## Exercício 11 — Fork + Pull Request: Fluxo Open Source
+## Exercício 11 — Fork + Pull Request de Verdade
 
-**Situação:** você quer contribuir com um projeto open source do qual não é colaborador direto.
+**Situação:** você quer fazer a sua primeira contribuição para um projeto open source real.
 
-**Objetivo:** executar o fluxo completo de Fork → branch → commit → PR.
+**Objetivo:** executar o fluxo completo (fork, clone, branch, commit, Pull Request) num projeto criado justamente para praticar: o **first-contributions**.
 
 ### Solução passo a passo
 
 ```bash
-# 1. No GitHub: clique em Fork no repositório do projeto
+# 1. No GitHub: abra github.com/firstcontributions/first-contributions e clique em Fork
 
 # 2. Clone o SEU fork (não o original)
-git clone https://github.com/SEU-USUARIO/projeto-turma.git
-cd projeto-turma
+git clone https://github.com/SEU-USUARIO/first-contributions.git
+cd first-contributions
 
-# 3. Adicionar o repositório original como upstream
-git remote add upstream https://github.com/PROFESSOR/projeto-turma.git
+# 3. Conecte o projeto original como upstream e confira
+git remote add upstream https://github.com/firstcontributions/first-contributions.git
+git remote -v
 
-# 4. Sempre atualizar antes de trabalhar
-git pull upstream main
+# 4. Crie a branch com um nome descritivo
+git switch -c add-seu-nome
 
-# 5. Criar sua branch com nome descritivo
-git switch -c feature/seu-nome/cadastro-usuarios
+# 5. No VS Code, abra o Contributors.md (Ctrl+G leva a uma linha, por exemplo a 500)
+#    e acrescente, NO MEIO do arquivo (nem no começo, nem no fim), uma linha como esta:
+#      - [Seu Nome](https://github.com/SEU-USUARIO)
+git add Contributors.md
+git commit -m "Add Seu Nome to Contributors list"
 
-# 6. Fazer as alterações e commitar
-git add .
-git commit -m "feat: adiciona módulo de cadastro de usuários"
+# 6. Envie para o SEU fork (não para o upstream)
+git push -u origin add-seu-nome
 
-# 7. Enviar para o SEU fork (não para o upstream)
-git push origin feature/seu-nome/cadastro-usuarios
-
-# 8. No GitHub: abrir Pull Request
-#    Do seu fork → repositório original
-#    Escrever boa descrição do que foi feito e por quê
+# 7. No GitHub: botão "Compare & pull request" -> "Create pull request"
 ```
 
 **✅ Resultado esperado:**
-- `git remote -v` mostra dois remotos: `origin` (seu fork) e `upstream` (original)
-- O Pull Request aparece no repositório original para o dono revisar
-- Após aprovação e merge, a contribuição entra no projeto
+- `git remote -v` mostra dois remotos: `origin` (o seu fork) e `upstream` (o original)
+- O Pull Request aparece em `firstcontributions/first-contributions`, esperando revisão
+- Depois do merge feito pelo responsável, o seu nome entra no projeto e o GitHub avisa você
 
 > **`origin` vs `upstream`**
 >
@@ -518,7 +541,7 @@ git push origin feature/seu-nome/cadastro-usuarios
 >
 > Nunca tente dar push direto no `upstream`.
 
-> *O fluxo Fork + PR é como milhões de projetos open source recebem contribuições todos os dias. É assim que o próprio Linux, React, Python e praticamente todo projeto relevante é desenvolvido colaborativamente.*
+> *O fluxo Fork + PR é como milhões de projetos open source recebem contribuições todos os dias. Repare que o first-contributions tem o próprio padrão de mensagem de commit (`Add ... to Contributors list`): em projeto alheio, siga sempre o padrão do projeto.*
 
 ---
 

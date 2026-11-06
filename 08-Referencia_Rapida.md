@@ -194,18 +194,18 @@ Esta seção contém os 11 exercícios práticos do livro, com situação real, 
 | # | Exercício | Foco |
 |---|---|---|
 | **01** | Cartão de visita 0.1 | Montar o site com commits atômicos e mensagens no padrão Conventional Commits |
-| **02** | Trabalhando com branches | Criar, comutar, commitar e deletar branches de forma correta |
+| **02** | Branches no cartão de visita | Criar, comutar, commitar, juntar e deletar uma branch de forma correta (fim da Parte 2) |
 | **03** | Desfazendo erros | Praticar `restore`, `reset --soft`, `revert` e `stash` em situações reais |
 | **04** | Simulando main vs master | Criar e resolver conflito de históricos não relacionados |
 | **05** | Sincronizando com o GitHub | Fazer a ida e volta entre o computador e o GitHub com `push`, `fetch` e `pull` |
 | **06** | Corrigindo remote errado | Identificar e corrigir URL de remote incorreta |
 | **07** | PC formatado — recuperando projeto | Clonar repositório e reconfigurar identidade em máquina nova |
 | **08** | Dois computadores sincronizados | Simular fluxo de trabalho com push e pull entre dois ambientes |
-| **09** | Conflitos com arquivos diferentes | Gerar e resolver conflito de merge em arquivos distintos |
-| **10** | Conflitos no mesmo arquivo | Gerar e resolver conflito de merge na mesma linha — resolução avançada |
-| **11** | Fork + Pull Request | Simular contribuição open source completa com Fork e PR |
+| **09** | Equipe com arquivos diferentes | Ver o Git juntar sozinho o trabalho de duas pessoas, com dois clones (fim da Parte 2) |
+| **10** | Conflito de verdade | Push rejeitado, `git pull` com conflito na mesma linha e resolução, com dois clones (fim da Parte 2) |
+| **11** | Fork + Pull Request de verdade | Contribuir para o projeto first-contributions, de fork a PR (fim da Parte 2) |
 
-> **📍 Onde estão:** os exercícios **01** e **05** ficam no fim da Parte 1 (Capítulo 4), junto de um checkpoint. Suas soluções estão no Apêndice D.
+> **📍 Onde estão:** os exercícios **01** e **05** ficam no fim da Parte 1 (Capítulo 4), e os exercícios **02**, **09**, **10** e **11** ficam no fim da Parte 2 (Capítulo 7), cada grupo com um checkpoint. Suas soluções estão no Apêndice D.
 
 **Estrutura de cada exercício:**
 
