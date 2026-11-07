@@ -195,17 +195,17 @@ Esta seção contém os 11 exercícios práticos do livro, com situação real, 
 |---|---|---|
 | **01** | Cartão de visita 0.1 | Montar o site com commits atômicos e mensagens no padrão Conventional Commits |
 | **02** | Branches no cartão de visita | Criar, comutar, commitar, juntar e deletar uma branch de forma correta (fim da Parte 2) |
-| **03** | Desfazendo erros | Praticar `restore`, `reset --soft`, `revert` e `stash` em situações reais |
-| **04** | Simulando main vs master | Criar e resolver conflito de históricos não relacionados |
+| **03** | Desfazendo um erro no meio do histórico | Desfazer só um commit já enviado, sem perder os outros e sem reescrever o histórico (fim da Parte 3) |
+| **04** | Simulando main vs master | Juntar históricos não relacionados com `--allow-unrelated-histories` (laboratório, fim da Parte 3) |
 | **05** | Sincronizando com o GitHub | Fazer a ida e volta entre o computador e o GitHub com `push`, `fetch` e `pull` |
-| **06** | Corrigindo remote errado | Identificar e corrigir URL de remote incorreta |
-| **07** | PC formatado — recuperando projeto | Clonar repositório e reconfigurar identidade em máquina nova |
-| **08** | Dois computadores sincronizados | Simular fluxo de trabalho com push e pull entre dois ambientes |
+| **06** | Corrigindo remote errado | Identificar e corrigir uma URL de remote incorreta (laboratório, fim da Parte 3) |
+| **07** | PC formatado — recuperando projeto | Clonar o projeto numa máquina nova e entender o que volta e o que não volta (fim da Parte 3) |
+| **08** | Dois computadores sincronizados | Fluxo pull → trabalhar → push entre dois ambientes, com uma branch compartilhada (fim da Parte 3) |
 | **09** | Equipe com arquivos diferentes | Ver o Git juntar sozinho o trabalho de duas pessoas, com dois clones (fim da Parte 2) |
 | **10** | Conflito de verdade | Push rejeitado, `git pull` com conflito na mesma linha e resolução, com dois clones (fim da Parte 2) |
 | **11** | Fork + Pull Request de verdade | Contribuir para o projeto first-contributions, de fork a PR (fim da Parte 2) |
 
-> **📍 Onde estão:** os exercícios **01** e **05** ficam no fim da Parte 1 (Capítulo 4), e os exercícios **02**, **09**, **10** e **11** ficam no fim da Parte 2 (Capítulo 7), cada grupo com um checkpoint. Suas soluções estão no Apêndice D.
+> **📍 Onde estão:** os exercícios **01** e **05** ficam no fim da Parte 1 (Capítulo 4), os exercícios **02**, **09**, **10** e **11** ficam no fim da Parte 2 (Capítulo 7), e os exercícios **03**, **04**, **06**, **07** e **08** ficam no fim da Parte 3 (Capítulo 10), cada grupo com um checkpoint. Suas soluções estão no Apêndice D.
 
 **Estrutura de cada exercício:**
 

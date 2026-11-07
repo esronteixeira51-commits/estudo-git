@@ -7,7 +7,7 @@ brand: Esron Tech Books
 exercises:
   - "Ex. 01 — Cartão de Visita 0.1"
   - "Ex. 02 — Branches no Cartão de Visita"
-  - "Ex. 03 — Desfazendo um Erro"
+  - "Ex. 03 — Desfazendo um Erro no Meio do Histórico"
   - "Ex. 04 — Simulando Main vs Master"
   - "Ex. 05 — Sincronizando com o GitHub"
   - "Ex. 06 — Corrigindo Remote Errado"
@@ -20,7 +20,7 @@ exercises:
 
 # Apêndice D — Soluções Detalhadas dos Exercícios Práticos
 
-Esta seção traz as soluções completas dos 11 exercícios práticos. Os enunciados dos Exercícios 01 e 05 estão no fim da Parte 1; os dos Exercícios 02, 09, 10 e 11, no fim da Parte 2; os demais, no Capítulo 15.
+Esta seção traz as soluções completas dos 11 exercícios práticos. Os enunciados ficam no fim de cada Parte: Exercícios 01 e 05 na Parte 1; 02, 09, 10 e 11 na Parte 2; 03, 04, 06, 07 e 08 na Parte 3. O Capítulo 15 traz o índice.
 
 > **💡 Recomendação:** tente resolver cada exercício sozinho antes de consultar a solução. O aprendizado acontece no esforço — a solução aqui é para confirmar, corrigir ou desbloquear, não para substituir a tentativa.
 
@@ -120,40 +120,60 @@ git log --oneline --graph
 
 ---
 
-## Exercício 03 — Desfazendo um Erro
+## Exercício 03 — Desfazendo um Erro no Meio do Histórico
 
-**Situação:** você fez um commit com conteúdo errado e precisa corrigi-lo sem perder o trabalho.
+**Situação:** você fez três commits no cartão de visita e **já os enviou** ao GitHub. O do meio estava errado.
 
-**Objetivo:** entender a diferença entre `git reset --soft`, `--mixed` e `--hard`.
+**Objetivo:** desfazer só o commit errado, sem perder os outros e sem reescrever o histórico.
 
 ### Solução passo a passo
 
 ```bash
-# 1. Simular um commit problemático
-echo "Código com erro grave" >> index.html
+cd treino-git
+git switch main
+git pull
+git switch -c lab-erro
+
+# 1a. No index.html, logo abaixo da seção Sobre, acrescente a seção Idiomas:
+#      <section id="idiomas">
+#        <h2>Idiomas</h2>
+#        <p>Português e inglês básico.</p>
+#      </section>
 git add index.html
-git commit -m "feat: adiciona nova funcionalidade"
+git commit -m "feat: adiciona seção de idiomas"
 
-# 2. Desfazer o commit, mantendo as alterações no staging
-git reset --soft HEAD~1
-
-# 3. Corrigir o arquivo
-echo "Código corrigido corretamente" > index.html
-
-# 4. Commitar a versão certa
+# 1b. O commit errado: troque o seu nome dentro do <h1> por TESTE TESTE
 git add index.html
-git commit -m "feat: adiciona nova funcionalidade (corrigida)"
+git commit -m "feat: ajusta o nome"
 
-# Alternativa radical — descarta o commit E as mudanças dos arquivos.
-# O commit ainda pode ser resgatado pelo git reflog; mudanças não commitadas, não.
-# git reset --hard HEAD~1
+# 1c. Acrescente a seção Hobbies, abaixo da seção Idiomas:
+#      <section id="hobbies">
+#        <h2>Hobbies</h2>
+#        <p>Escreva aqui o que você gosta de fazer.</p>
+#      </section>
+git add index.html
+git commit -m "feat: adiciona seção de hobbies"
+
+# 2. Enviar a branch para o GitHub
+git push -u origin lab-erro
+
+# 3. Desfazer SÓ o commit do meio
+git log --oneline                   # copie o código do commit "feat: ajusta o nome"
+git revert <código-do-commit>       # o editor abre com Revert "...": salve e feche
+git push
+git log --oneline
 ```
 
 **✅ Resultado esperado:**
-- `git log --oneline` mostra apenas o commit corrigido — o errado sumiu do histórico
-- O arquivo `index.html` contém o conteúdo correto
+- `git log --oneline` mostra quatro commits novos, o último deles `Revert "feat: ajusta o nome"`
+- O `<h1>` voltou ao seu nome, e as seções Idiomas e Hobbies continuam no arquivo
+- O `git push` funcionou sem `--force`: nenhum commit foi reescrito
 
-> *`--soft` é a opção segura: desfaz o commit mas mantém o trabalho. Use `--hard` apenas quando tiver certeza absoluta de que quer apagar as mudanças. Lembre: o `git reflog` só recupera **commits**, nunca mudanças que não foram commitadas.*
+**Por que o `reset --hard` não serve aqui?** Um `git reset --hard <código>~1` descartaria o commit errado **e também o commit (c)**, que veio depois dele, porque o `reset` volta a branch inteira para um ponto do passado. Além disso, como os commits já estão no GitHub, o `push` seria rejeitado, e só um force push resolveria, o que atrapalha quem já baixou o projeto. O `revert` cria um commit novo que desfaz **apenas** a mudança do commit escolhido, e o resto fica como está.
+
+**Limpeza:** `git switch main`, `git branch -D lab-erro` e `git push origin --delete lab-erro`.
+
+> *Em histórico já compartilhado, desfaça com `revert`. Reescrever o passado (`reset`, `rebase`, `amend`) é para commits que só existem no seu computador.*
 
 ---
 
@@ -281,100 +301,127 @@ git log --oneline                # os dois commits: o seu e o do GitHub
 
 ## Exercício 06 — Corrigindo Remote Errado
 
-**Situação:** você percebeu que o repositório local está apontando para a URL errada no GitHub.
+**Situação:** o seu repositório local aponta para uma URL errada no GitHub.
 
-**Objetivo:** identificar e corrigir a URL de um remote configurado incorretamente.
+**Objetivo:** identificar e corrigir um remote configurado incorretamente.
 
 ### Solução passo a passo
 
 ```bash
-# 1. Verificar o que está configurado
+# 1. No GitHub: crie um repositório VAZIO chamado lab-remote (sem README)
+
+# 2. Numa pasta de teste, crie um repositório com um commit
+mkdir lab-remote && cd lab-remote
+git init
+# no VS Code, crie um arquivo teste.txt com uma linha de texto
+git add teste.txt
+git commit -m "feat: primeiro commit do laboratório"
+
+# 3. Conecte com a URL ERRADA (repare no lab-remtoe) e tente enviar
+git remote add origin https://github.com/SEU-USUARIO/lab-remtoe.git
 git remote -v
+git push -u origin main               # FALHA: repositório não encontrado
 
-# 2. Corrigir a URL do origin
-git remote set-url origin https://github.com/SEU-USUARIO/novo-repositorio.git
-
-# 3. Confirmar a correção
+# 4. Corrija o remote e envie de novo
+git remote set-url origin https://github.com/SEU-USUARIO/lab-remote.git
 git remote -v
-
-# 4. Testar com um push
 git push -u origin main
+git status -sb
 ```
 
 **✅ Resultado esperado:**
-- `git remote -v` exibe a URL atualizada após o `set-url`
-- `git push` funciona sem erro de autenticação ou repositório não encontrado
+- O primeiro `push` falha com `Repository not found`. Em alguns casos, o Git pede login em vez disso: o GitHub responde assim para repositórios que não existem
+- Depois do `set-url`, o `git remote -v` mostra a URL correta
+- O segundo `push` funciona, e `git status -sb` mostra `## main...origin/main`
 
-> *Sempre verifique `git remote -v` antes de fazer push em repositórios novos. Erros de remote são fáceis de corrigir com `set-url`.*
+> *Sempre confira o `git remote -v` antes do primeiro push de um repositório novo. Um erro de digitação na URL é fácil de corrigir com `git remote set-url`.*
 
 ---
 
 ## Exercício 07 — PC Formatado: Recuperando o Projeto
 
-**Situação:** seu computador foi formatado e você precisa retomar o trabalho de onde parou.
+**Situação:** o seu computador foi formatado e você precisa retomar o trabalho de onde parou.
 
-**Objetivo:** clonar um repositório existente e reconfigurar o ambiente.
+**Objetivo:** recuperar um projeto a partir do GitHub e entender **o que volta e o que não volta**.
 
-### Solução no novo computador
+### Solução passo a passo
 
 ```bash
-# 1. Instalar Git e VS Code (conforme Parte 0 do livro)
+# 1. Na treino-git, faça um commit de teste que NÃO será enviado (de propósito)
+cd treino-git
+# no index.html, faça uma mudança pequena no rodapé
+git add index.html
+git commit -m "feat: teste que não será enviado"
 
-# 2. Reconfigurar identidade
-git config --global user.name "Seu Nome"
-git config --global user.email "seu@email.com"
+# 2. Simule o computador novo: clone para uma pasta nova, fora da treino-git
+cd ..
+git clone https://github.com/SEU-USUARIO/treino-git.git treino-git-novo-pc
+cd treino-git-novo-pc
 
-# 3. Clonar o repositório do GitHub
-git clone https://github.com/SEU-USUARIO/seu-projeto.git
-
-# 4. Entrar na pasta e verificar o estado
-cd seu-projeto
-git status
+# 3. Compare o clone com a pasta original
 git log --oneline
+git status -s
+git config user.name                 # num computador realmente novo, isso apareceria vazio
 ```
 
 **✅ Resultado esperado:**
-- Todo o histórico de commits está disponível após o clone
-- `git status` mostra "nothing to commit, working tree clean"
-- Você pode continuar trabalhando exatamente de onde parou
+- `git log --oneline` no clone mostra todo o histórico que foi enviado ao GitHub
+- `git status -s` no clone não mostra nada
+- O commit de teste **não** aparece no clone: ele só existia no computador "antigo"
 
-> *O repositório remoto é sua fonte da verdade. Enquanto você fizer push regularmente, nunca perde trabalho — independente do que aconteça com o computador.*
+**Num computador realmente novo**, você ainda precisaria, antes do `git clone`: instalar o Git e o VS Code (Parte 0), configurar `user.name` e `user.email` com `git config --global` e autenticar no GitHub (seção de autenticação do Capítulo 3).
+
+**Limpeza:** na `treino-git`, descarte o commit de teste com `git reset --hard HEAD~1` (ele nunca foi enviado, então não há nada a preservar) e apague a pasta de simulação com `rm -r ../treino-git-novo-pc`.
+
+> *O GitHub é a sua fonte da verdade, mas só do que foi enviado. Faça `git push` com frequência: o que ficou só no computador some junto com ele.*
 
 ---
 
 ## Exercício 08 — Dois PCs, Um Projeto
 
-**Situação:** você trabalha no mesmo projeto em casa e no trabalho e precisa mantê-los sincronizados.
+**Situação:** você trabalha no mesmo projeto em casa e no trabalho e precisa mantê-los sincronizados. A `treino-git` será a **Casa**, e a `treino-git-b`, o **Trabalho**.
 
-**Objetivo:** praticar o fluxo de pull → trabalhar → push entre dois ambientes.
+**Objetivo:** praticar o fluxo **pull → trabalhar → push** entre dois ambientes, com uma branch compartilhada.
 
-### Fluxo recomendado em ambos os computadores
+### Solução passo a passo
 
 ```bash
-# Sempre comece o dia com pull
-git pull origin main
-
-# Trabalhe na sua branch
+# 1. CASA: criar a branch, trabalhar e enviar
+cd treino-git
+git switch main
+git pull
 git switch -c feature/tarefa-do-dia
+# no index.html, acrescente <li>Linux</li> ao fim da lista de Habilidades
+git add index.html
+git commit -m "feat: adiciona Linux às habilidades"
+git push -u origin feature/tarefa-do-dia
 
-# Commite ao longo do trabalho
-git add .
-git commit -m "feat: progresso do dia"
+# 2. TRABALHO: baixar as novidades e continuar na mesma branch
+cd ../treino-git-b
+git switch main
+git pull
+git fetch
+git switch feature/tarefa-do-dia      # o Git cria a branch local ligada à do GitHub
+# no index.html, acrescente <li>Bash</li> ao fim da lista de Habilidades
+git add index.html
+git commit -m "feat: adiciona Bash às habilidades"
+git push
+git branch -vv                        # mostra a ligação com origin/feature/tarefa-do-dia
 
-# Ao terminar, envie para o GitHub
-git push origin feature/tarefa-do-dia
-
-# No outro computador: atualize antes de continuar
-git pull origin main
-git switch feature/tarefa-do-dia
-git pull origin feature/tarefa-do-dia
+# 3. CASA: trazer o trabalho do outro computador
+cd ../treino-git
+git pull
+git log --oneline
 ```
 
 **✅ Resultado esperado:**
-- Nenhum trabalho é perdido entre os dois computadores
-- `git pull` traz exatamente o estado que você deixou no outro ambiente
+- No Trabalho, `git branch -vv` mostra `[origin/feature/tarefa-do-dia]` ao lado da branch
+- Na Casa, o `git pull` apenas avança (fast-forward), sem conflito
+- Nas duas pastas, a lista de Habilidades tem `Linux` e `Bash`
 
-> *Pull antes, push depois. Esse hábito evita 90% dos conflitos em projetos pessoais e garante que você nunca perca trabalho ao trocar de máquina.*
+**Limpeza:** apague a branch no GitHub e nas duas pastas: `git switch main`, `git branch -D feature/tarefa-do-dia` e `git push origin --delete feature/tarefa-do-dia`.
+
+> *Pull antes, push depois. Esse hábito evita a maior parte dos conflitos em projetos pessoais e garante que você nunca perca trabalho ao trocar de máquina.*
 
 ---
 
