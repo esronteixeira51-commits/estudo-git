@@ -21,6 +21,17 @@ Agora vamos entrar no território dos desenvolvedores experientes — aqueles qu
 
 > **⚠️ Atenção antes de começar:** os comandos desta parte são poderosos — e alguns são perigosos se usados sem entender. Vamos aprender cada um com calma, mostrando quando usar, quando evitar e quais são as alternativas seguras.
 
+Nesta Parte, o seu **cartão de visita** vira cobaia: você vai errar de propósito e consertar. Tudo acontece numa **branch de laboratório**, para a `main` ficar sempre limpa. Crie-a agora:
+
+```bash
+cd treino-git
+git switch main
+git pull
+git switch -c laboratorio
+```
+
+> **📌 Pré-requisito:** os experimentos usam o cartão de visita da Parte 2, com a seção **Sobre** e a lista de **Habilidades** do Exercício 01. Se você pulou o Exercício 01, faça-o antes de continuar. Se algo sair do controle, `git switch main` leva você de volta ao site limpo.
+
 ---
 
 ## Capítulo 8 — Desfazendo Erros com Segurança
@@ -42,6 +53,19 @@ git restore .
 > **Quando usar:** você editou um arquivo, percebeu que foi pelo caminho errado e quer começar do zero. O `git restore` descarta as mudanças sem afetar o histórico.
 
 > **⚠️ Sem volta:** o `git restore` descarta as mudanças **definitivamente**. Como elas nunca foram commitadas, não existem no histórico nem no `git reflog`. Antes de rodar `git restore .`, confira com `git status` e `git diff` o que será perdido. Arquivos novos, ainda não rastreados, não são afetados.
+
+#### 🧪 Experimente agora: desfazer uma edição
+
+1. No `index.html`, apague o seu nome de dentro do `<h1>` (deixe `<h1></h1>`) e salve.
+2. Veja o que mudou e desfaça:
+
+```bash
+git diff
+git restore index.html
+git status -s
+```
+
+**Resultado:** o `git diff` mostra a linha com o seu nome (marcada com `-`) trocada pela linha vazia (marcada com `+`). Depois do `git restore`, o nome volta ao arquivo e o `git status -s` não mostra nada.
 
 ---
 
@@ -76,6 +100,34 @@ git reset --hard HEAD~1
 >
 > Na dúvida, faça um commit antes (pode ser temporário, como `wip: backup`). Commit entra no reflog; arquivo solto, não.
 
+#### 🧪 Experimente agora: desfazer um commit que ainda não foi enviado
+
+1. No `index.html`, troque o `<title>` por `Meu cartão de visita (TESTE)`, salve e faça o commit:
+
+```bash
+git add index.html
+git commit -m "feat: ajusta o título"
+```
+
+2. Esse título era só um teste. Desfaça o commit **mantendo a mudança**:
+
+```bash
+git reset --soft HEAD~1
+git status -s
+```
+
+O `git status -s` mostra `M  index.html`, com o `M` na **primeira** coluna: a mudança voltou para a staging area, pronta para um novo commit.
+
+3. Troque o título para um que você prefira (por exemplo, `Cartão de visita de Seu Nome`), salve e refaça o commit:
+
+```bash
+git add index.html
+git commit -m "feat: ajusta o título do site"
+git log --oneline
+```
+
+**Resultado:** o log mostra um único commit do título (o do TESTE sumiu do histórico) e o arquivo tem o título final.
+
 ---
 
 ### 03 — git revert: a forma segura para commits já publicados
@@ -97,6 +149,28 @@ git revert abc1234
 >
 > Essa distinção evita dor de cabeça no time.
 
+#### 🧪 Experimente agora: desfazer um commit que já foi enviado
+
+1. No `index.html`, troque o texto do parágrafo do rodapé por `Feito por engano`, faça o commit e **envie a branch de laboratório**:
+
+```bash
+git add index.html
+git commit -m "feat: muda o texto do rodapé"
+git push -u origin laboratorio
+```
+
+2. O commit já está no GitHub, então nada de `reset`: use o `revert`.
+
+```bash
+git revert HEAD
+git push
+git log --oneline
+```
+
+O editor abre com a mensagem pronta, `Revert "feat: muda o texto do rodapé"`: salve e feche a aba (Capítulo 6, seção 01).
+
+**Resultado:** o log mostra os dois commits, o original e o de reversão. O rodapé volta ao texto de antes, e o histórico continua honesto: ninguém que já tenha baixado o projeto precisa corrigir nada.
+
 ---
 
 ### 04 — git stash: guardar trabalho temporariamente
@@ -111,6 +185,30 @@ git stash apply    # aplica sem remover da lista
 ```
 
 > **📋 Cenário real:** você está no meio de uma feature quando alguém pede para corrigir um bug urgente em outra branch. Faça `git stash`, troque de branch, resolva o bug, volte e rode `git stash pop`. Seu trabalho estará intacto.
+
+#### 🧪 Experimente agora: guardar uma edição pela metade
+
+1. No `index.html`, logo abaixo do parágrafo `Este é o meu primeiro projeto com Git.`, acrescente (**sem commitar**) a linha `<p>Também falo inglês.</p>` e salve. O `git status -s` mostra ` M index.html`, com o `M` na segunda coluna: a mudança ainda está fora da staging area.
+2. De repente, você precisa olhar a `main`. Guarde a edição no "bolso" e troque de branch:
+
+```bash
+git stash
+git status -s
+git stash list
+git switch main
+```
+
+A pasta fica limpa (`git status -s` não mostra nada) e a lista mostra `stash@{0}`.
+
+3. Volte para a branch de laboratório e recupere a edição:
+
+```bash
+git switch laboratorio
+git stash pop
+git status -s
+```
+
+**Resultado:** a linha reaparece no `index.html` e o `git stash list` fica vazio. Para não sujar o site, descarte a edição de teste com `git restore index.html`.
 
 ---
 
@@ -159,6 +257,50 @@ $ git branch recuperado 83bdca2      # ou: git reset --hard HEAD@{1}
 >
 > *Último recurso:* se o arquivo chegou a passar por `git add`, o Git guardou o conteúdo, e `git fsck --lost-found` pode achá-lo em `.git/lost-found/other/` (só o conteúdo, sem o nome do arquivo, e só até o `git gc` limpar, cerca de 2 semanas depois). Não conte com isso: na dúvida, faça commit.
 
+#### 🧪 Experimente agora: recuperar um commit "perdido"
+
+1. Crie uma seção nova e faça o commit. No `index.html`, logo abaixo da seção Sobre, acrescente:
+
+```html
+<section id="idiomas">
+  <h2>Idiomas</h2>
+  <p>Português e inglês básico.</p>
+</section>
+```
+
+```bash
+git add index.html
+git commit -m "feat: adiciona seção de idiomas"
+```
+
+2. Agora o "acidente": jogue o commit fora com `--hard`.
+
+```bash
+git reset --hard HEAD~1
+```
+
+A seção sumiu do arquivo e do `git log`.
+
+3. O reflog ainda sabe onde o commit está:
+
+```bash
+git reflog
+```
+
+```text
+afe9e94 (HEAD -> laboratorio) HEAD@{0}: reset: moving to HEAD~1
+ced0e02 HEAD@{1}: commit: feat: adiciona seção de idiomas
+afe9e94 HEAD@{2}: checkout: moving from main to laboratorio
+```
+
+4. Traga o commit de volta:
+
+```bash
+git reset --hard HEAD@{1}
+```
+
+**Resultado:** o Git avisa que o `HEAD` voltou ao commit `feat: adiciona seção de idiomas` (a mensagem aparece em inglês, ou traduzida no Git em português). A seção está de volta no arquivo e no log. Os códigos serão diferentes no seu repositório. Mantenha esse commit: os próximos experimentos continuam em cima dele.
+
 ---
 
 ## Capítulo 9 — Limpando e Reorganizando o Histórico
@@ -189,6 +331,64 @@ Um editor de texto abre com a lista dos commits. Para cada um, você escolhe o q
 
 > **💡 Quando usar o rebase:** use **antes de abrir um Pull Request** para deixar o histórico limpo e legível. Use apenas em branches que **ainda não foram compartilhadas** com o time.
 
+#### 🧪 Experimente agora: juntar vários commits em um
+
+Quando você trabalha, é normal fazer commits como `wip` ("work in progress", trabalho em andamento). Antes de compartilhar, vale juntá-los num só. Os quatro commits abaixo só existem no seu computador (o último `push` foi no experimento do `revert`), então você pode reescrevê-los com segurança.
+
+1. Faça quatro commits bagunçados. Para cada linha da tabela, acrescente um item `<li>` ao fim da lista de Habilidades no `index.html`, salve e commite (`git add index.html` e `git commit -m "..."`):
+
+| Item novo | Mensagem do commit |
+|---|---|
+| `<li>HTML</li>` | `wip` |
+| `<li>CSS</li>` | `wip 2` |
+| `<li>Linux</li>` | `arruma lista` |
+| `<li>Bash</li>` | `wip final` |
+
+2. Confira o histórico e abra o rebase interativo nos 4 últimos commits:
+
+```bash
+git log --oneline
+git rebase -i HEAD~4
+```
+
+O editor abre com os commits na ordem **inversa** à do `git log`: o mais antigo fica em cima.
+
+```text
+pick 792e170 wip
+pick 9ab7288 wip 2
+pick 85222f5 arruma lista
+pick 1b9fc9c wip final
+
+# Rebase ced0e02..1b9fc9c onto ced0e02 (4 commands)
+#
+# (abaixo, o Git lista em comentários os comandos disponíveis)
+```
+
+3. Mantenha o primeiro como `pick` e troque os outros três por `squash`:
+
+```text
+pick 792e170 wip
+squash 9ab7288 wip 2
+squash 85222f5 arruma lista
+squash 1b9fc9c wip final
+```
+
+Salve e feche a aba. O Git abre o editor de novo, com as quatro mensagens juntas. Apague tudo, escreva uma só e salve:
+
+```text
+feat: adiciona habilidades à lista
+```
+
+4. Confira:
+
+```bash
+git log --oneline
+```
+
+**Resultado:** os quatro `wip` viraram um único commit, `feat: adiciona habilidades à lista`, e a lista no arquivo continua com os quatro itens novos. Os códigos dos commits mudaram, porque o rebase cria commits novos. Por isso a regra: só reescreva commits que ainda **não foram enviados**.
+
+> **🛟 Saída de emergência:** se o rebase embolar no meio (um conflito, uma edição errada), rode `git rebase --abort`. Ele cancela tudo e devolve a branch exatamente ao estado de antes de você começar.
+
 ---
 
 ### 02 — git commit --amend: corrigir o último commit
@@ -205,6 +405,25 @@ git commit --amend --no-edit
 
 > **⚠️ Atenção:** assim como o rebase, o `--amend` reescreve o commit. Use apenas se o commit **ainda não foi enviado ao GitHub**.
 
+#### 🧪 Experimente agora: corrigir a mensagem do último commit
+
+1. Acrescente `<li>Python</li>` ao fim da lista de Habilidades, salve e commite com uma mensagem com erro de digitação:
+
+```bash
+git add index.html
+git commit -m "feat adciona python"
+git log --oneline -1
+```
+
+2. Corrija a mensagem:
+
+```bash
+git commit --amend -m "feat: adiciona Python às habilidades"
+git log --oneline -1
+```
+
+**Resultado:** o log mostra o commit com a mensagem certa e com **outro código**: o `--amend` cria um commit novo no lugar do antigo.
+
 ---
 
 ### 03 — cherry-pick: copiar um commit específico
@@ -217,6 +436,49 @@ git cherry-pick abc1234
 ```
 
 > **📋 Cenário real:** sua branch de feature tem um bugfix que a `main` precisa urgente, mas a feature ainda não está pronta. Use `cherry-pick` para copiar só o commit do bugfix para a `main`, sem trazer o restante da feature.
+
+#### 🧪 Experimente agora: copiar só o conserto
+
+1. Crie uma branch de feature a partir da `main`, com dois commits: uma seção nova (ainda inacabada) e um conserto pequeno.
+
+```bash
+git switch main
+git switch -c feature/hobbies
+```
+
+No `index.html`, logo abaixo da seção Sobre, acrescente:
+
+```html
+<section id="hobbies">
+  <h2>Hobbies</h2>
+  <p>Escreva aqui o que você gosta de fazer.</p>
+</section>
+```
+
+```bash
+git add index.html
+git commit -m "feat: adiciona seção de hobbies"
+```
+
+Agora o conserto: troque a frase `Este é o meu primeiro projeto com Git.` por `Este é o meu primeiro projeto com Git e GitHub.`, salve e commite:
+
+```bash
+git add index.html
+git commit -m "fix: corrige a frase de apresentação"
+git log --oneline -3
+```
+
+Anote o código do commit `fix:`, o primeiro da lista.
+
+2. A branch de laboratório precisa só do conserto, não da seção inacabada:
+
+```bash
+git switch laboratorio
+git cherry-pick <código-do-commit-fix>
+git log --oneline -2
+```
+
+**Resultado:** a `laboratorio` ganha um commit `fix: corrige a frase de apresentação` com **outro código** (é uma cópia). A frase está corrigida, e a seção de hobbies **não** veio junto.
 
 ---
 
@@ -297,28 +559,32 @@ Quando o `git am` para no meio de uma série, ele mostra `Patch failed at 0001 .
 
 > **💡 Dica:** se um `git am` travou e você não sabe o que fazer, `git am --abort` devolve o repositório exatamente como estava.
 
-> **🧪 Experimente agora** (no seu `treino-git`)
->
-> ```bash
-> # 1) Numa branch, faça uma mudança e commite
-> git switch -c feature/patch-teste
-> echo "Olá, patch!" >> README.md
-> git add README.md
-> git commit -m "docs: adiciona saudação ao README"
->
-> # 2) Gere o patch desse commit numa pasta fora do projeto
-> git format-patch -1 -o ../patches
->
-> # 3) Volte à main e aplique o patch numa branch nova
-> git switch main
-> git switch -c teste-aplicar-patch
-> git apply --check ../patches/0001-*.patch    # sem saída = pode aplicar
-> git am ../patches/0001-*.patch
-> ```
->
-> **Resultado esperado:** o `git am` mostra `Applying: docs: adiciona saudação ao README` e `git log --oneline -1` exibe esse commit na branch `teste-aplicar-patch`, com a mesma mensagem e o mesmo autor. O nome do arquivo `.patch` ignora acentos, por isso o exercício usa `0001-*.patch`.
->
-> **Limpeza (opcional):** `git switch main`, `git branch -D feature/patch-teste teste-aplicar-patch` e `rm -r ../patches`.
+#### 🧪 Experimente agora: levar a seção Idiomas para o "outro computador"
+
+Você vai mandar o commit da seção Idiomas **sem usar o GitHub**, para a pasta `treino-git-b` (a Pessoa B do Exercício 09). Se você não a tem mais, crie-a ao lado da `treino-git`: `git clone https://github.com/SEU-USUARIO/treino-git.git treino-git-b`.
+
+1. Na `treino-git`, na branch `laboratorio`, descubra o código do commit da seção Idiomas e gere o patch numa pasta **fora do projeto**:
+
+```bash
+git log --oneline
+git format-patch -1 <código-do-commit-idiomas> -o ../patches
+```
+
+2. Na `treino-git-b`, atualize a `main` e aplique o patch numa branch nova:
+
+```bash
+cd ../treino-git-b
+git switch main
+git pull
+git switch -c recebido-por-patch
+git apply --check ../patches/0001-*.patch
+git am ../patches/0001-*.patch
+git log --oneline -2
+```
+
+**Resultado:** o `git apply --check` não escreve nada (pode aplicar). O `git am` mostra `Applying: feat: adiciona seção de idiomas`, e o `git log` exibe esse commit na `recebido-por-patch`, com a mesma mensagem e o mesmo autor. Abra o `index.html` da `treino-git-b` no navegador: a seção Idiomas está lá.
+
+> O nome do arquivo `.patch` ignora os acentos, por isso o `0001-*.patch`. A pasta `../patches` fica fora do projeto de propósito: se o arquivo ficasse dentro, o `git add` poderia incluí-lo num commit.
 
 ---
 
@@ -411,6 +677,131 @@ git remote set-url origin https://github.com/SEU-USUARIO/novo-repo.git
 
 ---
 
+## 🧹 Limpeza da branch de laboratório
+
+Terminou os experimentos? Volte para a `main` e apague as branches de teste, a do computador e a do GitHub:
+
+```bash
+git switch main
+git branch -D laboratorio feature/hobbies
+git push origin --delete laboratorio
+```
+
+Repare no `-D` com letra **maiúscula**: o `git branch -d` recusa apagar a `laboratorio` (ele avisa que a branch "não foi totalmente mesclada"), porque ela nunca foi juntada na `main`. Aqui isso é de propósito, então o `-D` é o comando certo.
+
+Na `treino-git-b`, apague a branch de teste e a pasta do patch:
+
+```bash
+cd ../treino-git-b
+git switch main
+git branch -D recebido-por-patch
+rm -r ../patches
+```
+
+---
+
+## 🧪 Prática da Parte 3
+
+Tente resolver os cinco exercícios **sem olhar** a solução, que está no **Apêndice D**. O 03 usa o cartão de visita. Os outros quatro (04, 06, 07 e 08) são **laboratórios**: simulam situações quebradas de propósito, em pastas ou repositórios de teste.
+
+### Exercício 03 — Desfazendo um erro no meio do histórico
+
+**Situação:** você fez três commits no cartão de visita e **já os enviou** ao GitHub. O do meio estava errado.
+
+**Objetivo:** desfazer só o commit errado, sem perder os outros e sem reescrever o histórico.
+
+**Sua missão:**
+
+1. A partir da `main`, crie a branch `lab-erro` e faça três commits, nesta ordem: **(a)** uma seção **Idiomas**; **(b)** o seu nome no `<h1>` trocado por `TESTE TESTE`; **(c)** uma seção **Hobbies**. Todos com mensagem `feat:`.
+2. Envie a branch para o GitHub.
+3. Desfaça **só o commit (b)**, mantendo o (a) e o (c).
+4. Responda: por que um `git reset --hard` não serviria aqui?
+
+**✅ Como saber que deu certo:**
+
+- `git log --oneline` mostra quatro commits novos, o último deles um `Revert "..."`.
+- O `<h1>` voltou ao seu nome, e as seções Idiomas e Hobbies continuam no arquivo.
+- O `git push` funcionou **sem** `--force`.
+
+### Exercício 04 — Simulando main vs master
+
+**Situação:** dois históricos completamente separados, um problema comum ao conectar um repositório local ao GitHub.
+
+**Objetivo:** aprender a juntar históricos não relacionados com `--allow-unrelated-histories`.
+
+**Sua missão:** numa pasta de teste, crie um repositório com um commit na `master`, crie uma branch `main` **sem relação** com ela (`git checkout --orphan`) com outro commit, e junte as duas. O passo a passo, com o erro esperado, está no Apêndice D.
+
+**✅ Como saber que deu certo:** o merge comum recusa com `refusing to merge unrelated histories`, e o merge com `--allow-unrelated-histories` conclui, com os arquivos das duas branches na pasta.
+
+### Exercício 06 — Corrigindo o remote errado
+
+**Situação:** o seu repositório local aponta para uma URL errada no GitHub.
+
+**Objetivo:** identificar e corrigir um remote configurado incorretamente.
+
+**Sua missão:**
+
+1. No GitHub, crie um repositório **vazio** chamado `lab-remote`.
+2. Numa pasta de teste, crie um repositório com um arquivo e um commit.
+3. Conecte-o com a URL **com um erro de digitação** (`lab-remtoe`) e tente `git push -u origin main`. Leia o erro.
+4. Corrija o remote e envie de novo.
+
+**✅ Como saber que deu certo:**
+
+- O primeiro `push` falha com a mensagem de repositório não encontrado (`Repository not found`).
+- `git remote -v` mostra a URL correta depois da correção.
+- O segundo `push` funciona, e `git status -sb` mostra `## main...origin/main`.
+
+### Exercício 07 — PC formatado: recuperando o projeto
+
+**Situação:** o seu computador foi formatado e você precisa retomar o trabalho de onde parou.
+
+**Objetivo:** recuperar um projeto a partir do GitHub e entender **o que volta e o que não volta**.
+
+**Sua missão:**
+
+1. Na `treino-git`, faça um commit de teste **e não o envie** (de propósito).
+2. Simule o computador novo: clone a `treino-git` do GitHub para uma pasta nova, `treino-git-novo-pc`.
+3. Compare o clone com a pasta original.
+
+**✅ Como saber que deu certo:**
+
+- `git log --oneline` no clone mostra todo o histórico que foi enviado ao GitHub.
+- `git status -s` no clone não mostra nada.
+- O commit de teste, que você **não** enviou, **não** está no clone.
+
+### Exercício 08 — Dois computadores, um projeto
+
+**Situação:** você trabalha no mesmo projeto em casa e no trabalho e precisa mantê-los sincronizados. A `treino-git` será a **Casa**, e a `treino-git-b`, o **Trabalho**.
+
+**Objetivo:** praticar o fluxo **pull → trabalhar → push** entre dois ambientes, com uma branch compartilhada.
+
+**Sua missão:**
+
+1. **Casa:** crie a branch `feature/tarefa-do-dia`, acrescente `Linux` à lista de Habilidades, commite e envie com `git push -u origin feature/tarefa-do-dia`.
+2. **Trabalho:** baixe as novidades (`git fetch`), mude para a mesma branch, acrescente `Bash` à lista, commite e envie.
+3. **Casa:** traga o trabalho com `git pull`.
+
+**✅ Como saber que deu certo:**
+
+- No Trabalho, `git branch -vv` mostra a branch ligada a `origin/feature/tarefa-do-dia`.
+- Na Casa, o `git pull` apenas avança (fast-forward), sem conflito.
+- Nas duas pastas, a lista tem os dois itens, `Linux` e `Bash`.
+
+### ✅ Checkpoint: faça sem consultar
+
+Num terminal novo, sem abrir o livro, tente cada item. Se travar, volte ao trecho indicado.
+
+| # | Desafio | Se travar, revise |
+|---|---|---|
+| 1 | Explicar quando usar `reset` e quando usar `revert` | Capítulo 8, seção 03 |
+| 2 | Guardar uma edição pela metade com `stash` e recuperá-la | Capítulo 8, seção 04 |
+| 3 | Recuperar um commit jogado fora com `reset --hard`, usando o `reflog` | Capítulo 8, seção 05 |
+| 4 | Juntar três commits `wip` em um com `rebase -i` e explicar por que isso não vale para commits já enviados | Capítulo 9, seção 01 |
+| 5 | Gerar o patch de um commit e aplicá-lo em outro clone com `git am` | Capítulo 9, seção 04 |
+
+---
+
 ## ✅ Fim da Parte 3
 
 **Você já não é mais um iniciante.** Você está no nível intermediário-avançado.
@@ -425,9 +816,10 @@ Você agora domina:
 - Copiar commits específicos entre branches com `cherry-pick`
 - Criar e aplicar patches com `git diff`, `git format-patch`, `git apply` e `git am`
 - Resolver problemas reais: `main` vs `master`, remote errado, force push e mais
+- Errar de propósito no cartão de visita e consertar, numa branch de laboratório
 
 ---
 
 ## Próximo passo
 
-Vá para a **Parte 4 — Automação e Profissionalismo Avançado**, onde vamos aprender GitHub Actions — a ferramenta que faz testes, builds e deploys automáticos toda vez que você faz push.
+Vá para a **Parte 4 — Automação e Profissionalismo Avançado**, onde vamos aprender GitHub Actions — a ferramenta que faz testes, builds e deploys automáticos toda vez que você faz push. O seu cartão de visita vai ganhar um robô: um workflow que valida o HTML e publica o site sozinho.
