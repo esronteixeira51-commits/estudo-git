@@ -26,6 +26,10 @@ O objetivo não é mais só versionar código — é fazer com que o código sej
 > - Proteger seu repositório com regras, secrets e permissões
 > - Usar ferramentas avançadas que as melhores empresas do mundo adotam no dia a dia
 
+Nesta Parte, o seu **cartão de visita** ganha um robô: um workflow que **valida o HTML** a cada Pull Request e outro que **publica o site na internet** sozinho. No fim, você protege a `main` exigindo essa validação, e o seu site fica no ar.
+
+> **📌 Pré-requisitos:** o repositório `treino-git` **público** (Capítulo 3) e as branches de laboratório da Parte 3 já apagadas (seção "Limpeza", no fim da Parte 3).
+
 ---
 
 ## Capítulo 11 — GitHub Actions: CI/CD na Prática
@@ -42,6 +46,8 @@ Imagine que toda vez que você termina uma funcionalidade e faz push, uma máqui
 
 **GitHub Actions** é a ferramenta nativa do GitHub que faz essa automação — gratuita para repositórios públicos e com cota generosa nos privados.
 
+> **🤖 O que o robô fará no cartão de visita:** (1) **validar o HTML**, para que uma página quebrada nunca entre na `main`, e (2) **publicar o site** no GitHub Pages a cada merge. O cartão de visita não tem testes, mas HTML mal fechado é um erro real, e dá para detectá-lo automaticamente.
+
 ---
 
 ### 02 — Como funciona?
@@ -55,56 +61,194 @@ mkdir -p .github/workflows
 
 ---
 
-### 03 — Exemplo prático: Primeiro Workflow
+### 03 — Primeiro workflow: validar o HTML do cartão de visita
 
-Crie o arquivo `.github/workflows/ci.yml`:
+O seu primeiro workflow faz uma coisa só: toda vez que alguém abre um Pull Request (ou faz push na `main`), o GitHub baixa o projeto e confere se o HTML está bem formado. Para isso, ele usa o **html-validate**, uma ferramenta de terminal que não precisa de nada instalado no seu projeto.
+
+#### 🧪 Experimente agora: o workflow validar.yml
+
+1. Crie uma branch e a pasta dos workflows:
+
+```bash
+git switch main
+git pull
+git switch -c feature/validar-html
+mkdir -p .github/workflows
+```
+
+2. No VS Code, crie o arquivo `.github/workflows/validar.yml` com este conteúdo:
 
 ```yaml
-name: CI Pipeline
+name: Validar HTML
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  test:
+  validar-html:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Baixar o código
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Instalar o Node.js
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run tests
-        run: npm test
+      - name: Validar o HTML
+        run: npx --yes html-validate@11 "*.html"
 ```
+
+3. Faça o commit, envie a branch e abra um Pull Request:
+
+```bash
+git add .github/workflows/validar.yml
+git commit -m "ci: adiciona a validação do HTML"
+git push -u origin feature/validar-html
+```
+
+O tipo `ci:` é o do padrão Conventional Commits para mudanças na automação. No GitHub, abra o PR (botão **Compare & pull request**). No fim da página do PR aparece a lista de verificações: uma bolinha amarela enquanto roda e um ✓ verde quando passa, com o nome **Validar HTML / validar-html**. Clique em **Details** (ou abra a aba **Actions**) para ver o log, passo a passo.
 
 **O que significa cada parte:**
 
 | Chave | O que faz |
 |---|---|
-| `on:` | Quando o workflow deve rodar — neste caso, em todo push na `main` e em todo Pull Request |
-| `jobs:` | Um "trabalho" completo que será executado numa máquina virtual |
-| `runs-on:` | O sistema operacional da máquina virtual (`ubuntu`, `windows`, `macos`) |
-| `steps:` | Cada passo sequencial que o workflow executa |
+| `name:` | O nome do workflow, que aparece na aba **Actions** |
+| `on:` | Quando ele roda: em todo Pull Request e em todo push na `main` |
+| `permissions:` | O que o workflow pode fazer no seu repositório. `contents: read` é o mínimo: só ler |
+| `jobs:` | O trabalho a executar. Aqui há um só, chamado `validar-html`, e é esse o nome que você vai exigir no Capítulo 12 |
+| `runs-on:` | A máquina virtual onde o job roda (`ubuntu-latest` é um Linux) |
+| `steps:` | Os passos, em ordem |
+| `uses: actions/checkout@v7` | Usa uma **ação** pronta: baixa o código do seu repositório para a máquina |
+| `uses: actions/setup-node@v7` | Outra ação pronta: instala o Node.js, que o html-validate precisa |
+| `run: npx ... "*.html"` | Roda um comando de terminal: valida todos os arquivos `.html` da raiz. Se achar um erro, o passo falha e o check fica vermelho |
 
-> **✅ Resultado prático:** toda vez que você fizer push ou abrir um PR, o GitHub vai automaticamente pegar seu código, instalar as dependências e rodar os testes. Se os testes falharem, você descobre antes de entregar para o cliente — e o PR fica bloqueado até corrigir.
+> **💡 Por que fixar o Node na versão 24?** O html-validate exige uma versão recente do Node. Fixá-la no workflow evita surpresas quando o GitHub mudar a versão que vem de fábrica nas máquinas. Os números depois do `@` (`@v7`) são as versões das ações em novembro de 2026: o Dependabot (Capítulo 12) avisa quando sair uma nova.
+
+4. Agora **quebre o HTML de propósito** e veja o robô reprovar. Na mesma branch, no `index.html`, troque `<h2>Olá, mundo!</h2>` por `<h2>Olá, mundo!<h2>` (falta a barra do fechamento), salve e envie:
+
+```bash
+git add index.html
+git commit -m "fix: quebra o HTML de propósito"
+git push
+```
+
+O PR ganha um ✗ vermelho. Clique em **Details** e leia o erro: o html-validate aponta a linha e a regra violada, como `close-order` (elemento que não foi fechado).
+
+5. Conserte: volte o título para `<h2>Olá, mundo!</h2>`, faça um novo commit (`fix: corrige o fechamento do título`) e envie. O check volta a ficar verde.
+6. Faça o merge do PR (**Merge pull request**, **Confirm merge** e **Delete branch**) e atualize a sua `main`:
+
+```bash
+git switch main
+git pull
+git branch -d feature/validar-html
+```
+
+> **⚠️ Um ✗ vermelho avisa, mas não bloqueia sozinho.** No passo 4, o botão de merge continuou disponível. Para o GitHub **impedir** o merge de um PR com check vermelho, é preciso exigir o check na proteção da `main`: você faz isso no Capítulo 12, seção 01.
 
 ---
 
-### 04 — Outros usos comuns de GitHub Actions
+### 04 — Publicando o cartão de visita no GitHub Pages
+
+O **GitHub Pages** hospeda sites estáticos (HTML e CSS) de graça, direto do seu repositório. Com um segundo workflow, o site é publicado automaticamente a cada merge na `main`.
+
+> **📌 Lembrete:** o Pages gratuito exige repositório **público** (Capítulo 3).
+
+#### 🧪 Experimente agora: colocar o site no ar
+
+1. **Ligue o Pages com GitHub Actions.** No GitHub, abra **Settings → Pages**. Em **Build and deployment**, em **Source**, escolha **GitHub Actions**.
+2. Crie a branch e o arquivo do workflow:
+
+```bash
+git switch main
+git pull
+git switch -c feature/publicar-site
+```
+
+No VS Code, crie o arquivo `.github/workflows/publicar.yml`:
+
+```yaml
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Configurar o Pages
+        uses: actions/configure-pages@v6
+
+      - name: Empacotar o site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: '.'
+
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v5
+```
+
+3. Faça o commit, envie a branch e abra o Pull Request:
+
+```bash
+git add .github/workflows/publicar.yml
+git commit -m "ci: publica o site no GitHub Pages"
+git push -u origin feature/publicar-site
+```
+
+Espere o ✓ verde da validação e faça o merge. O merge gera um push na `main`, e é esse push que dispara o `publicar.yml`.
+
+4. Acompanhe na aba **Actions**: o workflow **Publicar no GitHub Pages** roda e, no fim, mostra o endereço do site, neste formato:
+
+```text
+https://SEU-USUARIO.github.io/treino-git/
+```
+
+**Resultado:** o seu cartão de visita está **no ar**. Abra o endereço no navegador.
+
+5. Veja o ciclo completo funcionando: abra um PR com uma mudança visível (por exemplo, a frase de apresentação), espere o ✓, faça o merge e atualize a página do site. A mudança aparece sozinha.
+
+**O que significa cada parte:**
+
+| Chave | O que faz |
+|---|---|
+| `permissions: pages: write` e `id-token: write` | Dão ao workflow o direito de publicar no Pages. O `id-token` é uma credencial temporária, gerada pelo próprio GitHub: **nenhum secret** é necessário |
+| `environment: github-pages` | Registra a publicação como um "deploy" do ambiente `github-pages`, e o `url:` mostra o endereço do site |
+| `actions/configure-pages` | Prepara o Pages para receber o site |
+| `actions/upload-pages-artifact` | Empacota os arquivos. O `path: '.'` empacota a raiz do repositório; arquivos ocultos, como a pasta `.github`, ficam de fora |
+| `actions/deploy-pages` | Publica o pacote e devolve o endereço (`page_url`) |
+
+> **⚠️ Se o workflow falhar logo no passo "Configurar o Pages",** o passo 1 não foi feito: a opção **Source** ainda não está em **GitHub Actions**.
+
+> **💡 Tudo o que está na raiz do repositório vai para o site.** O repositório já é público, então nada novo fica exposto, mas lembre-se: o que você publica, o mundo inteiro vê.
+
+---
+
+### 05 — Outros usos comuns de GitHub Actions
 
 - Rodar lint — verificação automática de qualidade e estilo de código
 - Buildar o projeto e gerar os artefatos de produção
-- Fazer deploy automático para **Vercel, Netlify ou GitHub Pages** a cada merge na `main`
+- Fazer deploy automático para **Vercel, Netlify ou GitHub Pages** a cada merge na `main` (o do GitHub Pages você acabou de fazer)
 - Enviar notificações via Slack ou e-mail quando algo falha
 - Gerar changelogs e criar releases automáticos
 
@@ -131,6 +275,34 @@ No GitHub, você pode configurar regras para blindar a branch principal contra a
 
 > **📌 Disponibilidade:** as duas opções existem em repositórios **públicos** de contas GitHub Free e em repositórios públicos e **privados** de contas Pro, Team ou Enterprise Cloud. Num repositório **privado** de uma conta gratuita, essas telas não oferecem a proteção. O GitHub também permite converter regras clássicas em Rulesets quando você quiser migrar.
 
+#### 🧪 Experimente agora: exigir a validação para entrar na `main`
+
+Agora o robô deixa de ser um aviso e vira uma regra.
+
+1. Em **Settings → Branches**, clique em **Add classic branch protection rule**, digite `main` em "Branch name pattern" e marque:
+   - **Require a pull request before merging**. Deixe **Require approvals** desmarcado: o GitHub não deixa o autor aprovar o próprio PR, e como você é a única pessoa do projeto, exigir aprovação trancaria você para fora.
+   - **Require status checks to pass before merging**. No campo de busca, procure `validar-html` e selecione. Ele só aparece na lista porque o workflow já rodou na última semana.
+   - **Do not allow bypassing the above settings**, para a regra valer também para você.
+2. Clique em **Create**.
+3. Prove que a regra funciona tentando o caminho proibido:
+
+```bash
+git switch main
+git pull
+# no README.md, acrescente uma linha qualquer e salve
+git add README.md
+git commit -m "docs: teste de push direto"
+git push
+```
+
+O push é **recusado**: a mensagem começa com `remote: error: GH006: Protected branch update failed for refs/heads/main` e explica que a mudança precisa passar por um Pull Request. Descarte o commit de teste com `git reset --hard origin/main`.
+
+4. Agora o caminho certo: crie uma branch, quebre o HTML de propósito (como no Capítulo 11), abra o PR e repare que o botão **Merge pull request** fica **desabilitado** enquanto o check estiver vermelho. Conserte o HTML, espere o ✓ verde e faça o merge.
+
+> **📌 O nome do check:** o GitHub pede o nome do **job** (`validar-html`). Se você renomear o job no workflow, precisa atualizar a regra.
+
+> **⚠️ Quer refazer exercícios que commitam direto na `main`?** Alguns exercícios das Partes anteriores (como o Exercício 10) commitam na `main` de propósito. Com a regra ativa, eles não funcionam. Desative a regra temporariamente (em **Settings → Branches**, botão **Delete** da regra) ou use um repositório de teste.
+
 ---
 
 ### 02 — Secrets: armazenando informações sensíveis
@@ -151,6 +323,8 @@ Exemplo de uso num workflow:
   run: vercel --token ${{ secrets.VERCEL_TOKEN }}
 ```
 
+> **💡 E o cartão de visita?** Ele não precisou de nenhum secret: o deploy no GitHub Pages usa o `id-token: write`, uma credencial temporária gerada pelo próprio GitHub. Secrets entram quando o workflow precisa falar com um serviço de fora, como a Vercel ou um banco de dados.
+
 ---
 
 ### 03 — Ferramentas importantes do GitHub
@@ -166,14 +340,53 @@ Exemplo de arquivo `.github/CODEOWNERS`:
 
 ```
 # Todo o repositório — revisado pelo dono
-*                   @esron
+*                   @SEU-USUARIO
 
-# Frontend — revisado pelo time de front
+# Frontend — revisado pelo time de front (equipes só existem em organizações)
 /src/frontend/      @time-frontend
 
 # Backend — revisado pelo time de back
 /backend/           @time-backend
 ```
+
+#### 🧪 Experimente agora: Dependabot e CODEOWNERS no cartão de visita
+
+1. Crie uma branch e dois arquivos dentro da pasta `.github`:
+
+```bash
+git switch main
+git pull
+git switch -c feature/dependabot-codeowners
+```
+
+`.github/dependabot.yml`:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+```
+
+`.github/CODEOWNERS` (troque `SEU-USUARIO` pelo seu usuário do GitHub):
+
+```
+* @SEU-USUARIO
+```
+
+2. Faça o commit, abra o PR, espere o ✓ verde e faça o merge:
+
+```bash
+git add .github/dependabot.yml .github/CODEOWNERS
+git commit -m "chore: liga o Dependabot e define o dono do repositório"
+git push -u origin feature/dependabot-codeowners
+```
+
+**O que esperar do Dependabot:** uma vez por semana, ele confere as versões das ações usadas em `.github/workflows` (como `actions/checkout@v7`). Quando existe uma versão mais nova, ele abre **sozinho um Pull Request** propondo a atualização, e o seu check `validar-html` roda nesse PR como em qualquer outro. Você revisa e faz o merge, seguindo o fluxo que já conhece. Se tudo estiver atualizado, nada acontece, e está certo.
+
+**O que esperar do CODEOWNERS:** num repositório só seu, ele não bloqueia nada, porque você é o autor de todos os PRs. Ele mostra o mecanismo: quando **outra pessoa** (por exemplo, por um fork) abre um PR mexendo num arquivo, o GitHub pede automaticamente a revisão do dono. Dá até para tornar essa revisão obrigatória, marcando **Require review from Code Owners** na regra de proteção.
 
 ---
 
@@ -202,6 +415,20 @@ Exemplo de arquivo `.github/CODEOWNERS`:
 
 ---
 
+### ✅ Checkpoint: faça sem consultar
+
+Num terminal novo, sem abrir o livro, tente cada item. Se travar, volte ao trecho indicado.
+
+| # | Desafio | Se travar, revise |
+|---|---|---|
+| 1 | Escrever, sem copiar, um workflow que rode em todo Pull Request e baixe o código do repositório | Capítulo 11, seção 03 |
+| 2 | Provocar uma falha de HTML, achar o erro no log da aba Actions e corrigir | Capítulo 11, seção 03 |
+| 3 | Explicar por que um ✗ vermelho, sozinho, não impede o merge | Capítulo 11 (aviso da seção 03) e Capítulo 12, seção 01 |
+| 4 | Configurar a proteção da `main` exigindo o check e provar que o push direto é recusado | Capítulo 12, seção 01 |
+| 5 | Explicar para que serve o `permissions` de um workflow e por que o deploy do cartão de visita não precisa de nenhum secret | Capítulo 11, seção 04, e Capítulo 12, seção 02 |
+
+---
+
 ## ✅ Fim da Parte 4
 
 **Parabéns.**
@@ -211,12 +438,16 @@ Ao terminar esta parte, você chegou ao nível profissional em Git e GitHub.
 Você agora sabe:
 
 - Automatizar testes, builds e deploys com GitHub Actions
+- Validar o HTML do seu site em cada Pull Request e publicá-lo no GitHub Pages
+- Exigir que a validação passe antes de qualquer merge na `main`
 - Escrever workflows em YAML e entender cada parte da sintaxe
 - Proteger a branch `main` com Branch Protection Rules ou Rulesets
 - Armazenar credenciais com segurança usando GitHub Secrets
 - Usar Dependabot, Code Scanning, GitHub CLI e CODEOWNERS
 - Aplicar as boas práticas que as melhores equipes do mercado usam
 - Conhecer ferramentas avançadas como Git LFS, Submodules e Monorepos
+
+> **🌐 E o seu cartão de visita está no ar**, em `https://SEU-USUARIO.github.io/treino-git/`. Compartilhe o link.
 
 ---
 
