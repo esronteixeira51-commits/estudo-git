@@ -16,11 +16,12 @@ exercises:
   - "Ex. 09 — Equipe com Arquivos Diferentes"
   - "Ex. 10 — Conflito de Verdade"
   - "Ex. 11 — Fork + Pull Request de Verdade"
+  - "Ex. 12 — Sua Primeira Contribuição Real"
 ---
 
 # Apêndice D — Soluções Detalhadas dos Exercícios Práticos
 
-Esta seção traz as soluções completas dos 11 exercícios práticos. Os enunciados ficam no fim de cada Parte: Exercícios 01 e 05 na Parte 1; 02, 09, 10 e 11 na Parte 2; 03, 04, 06, 07 e 08 na Parte 3. O Capítulo 15 traz o índice.
+Esta seção traz as soluções completas dos 12 exercícios práticos. Os enunciados ficam no fim de cada Parte: Exercícios 01 e 05 na Parte 1; 02, 09, 10 e 11 na Parte 2; 03, 04, 06, 07 e 08 na Parte 3; e o 12, na Parte 4. O Capítulo 15 traz o índice.
 
 > **💡 Recomendação:** tente resolver cada exercício sozinho antes de consultar a solução. O aprendizado acontece no esforço — a solução aqui é para confirmar, corrigir ou desbloquear, não para substituir a tentativa.
 
@@ -589,6 +590,102 @@ git push -u origin add-seu-nome
 > Nunca tente dar push direto no `upstream`.
 
 > *O fluxo Fork + PR é como milhões de projetos open source recebem contribuições todos os dias. Repare que o first-contributions tem o próprio padrão de mensagem de commit (`Add ... to Contributors list`): em projeto alheio, siga sempre o padrão do projeto.*
+
+---
+
+## Exercício 12 — Sua Primeira Contribuição Real
+
+**Situação:** você quer deixar uma contribuição sua num projeto open source que existe de verdade.
+
+**Objetivo:** percorrer o ciclo completo de uma contribuição: escolher uma issue, combinar com o projeto, implementar, abrir o Pull Request e responder à revisão.
+
+### Roteiro passo a passo
+
+Este exercício não tem uma única resposta, porque cada pessoa contribui com um projeto diferente. Siga o roteiro:
+
+**1. Encontrar a issue.** Na barra de busca do GitHub, escolha **Issues** e pesquise:
+
+```text
+is:issue is:open label:"good first issue" no:assignee
+```
+
+Para afunilar, acrescente a sua linguagem (por exemplo, `language:Python`). Todo repositório tem uma página `/contribute` (`github.com/DONO/PROJETO/contribute`) que lista as issues com esse rótulo. Correções de documentação, de texto e de exemplos são contribuições legítimas, e ótimas para começar.
+
+Antes de escolher, confirme que o projeto está vivo (commits e PRs mesclados nas últimas semanas), que a issue não tem responsável e que não há PR aberto para ela.
+
+**2. Ler as regras.** Abra o `CONTRIBUTING.md` e o `CODE_OF_CONDUCT.md` do projeto. Veja também o modelo de Pull Request e o padrão dos commits recentes:
+
+```bash
+git log --oneline -10
+```
+
+**3. Combinar antes de começar.** Comente na issue, em inglês simples, e espere a resposta:
+
+```text
+Hi! I'd like to work on this issue. Is it still available?
+```
+
+**4. Preparar o ambiente.** Faça o fork pelo botão **Fork** e depois:
+
+```bash
+git clone https://github.com/SEU-USUARIO/NOME-DO-PROJETO.git
+cd NOME-DO-PROJETO
+git remote add upstream https://github.com/DONO-ORIGINAL/NOME-DO-PROJETO.git
+git remote -v
+git switch -c fix-descricao-curta
+```
+
+**5. Fazer a mudança e enviar.** Mantenha a mudança **pequena e focada**, rode os testes do projeto (se houver) e use o padrão de mensagem dele:
+
+```bash
+git add arquivo-alterado
+git commit -m "<mensagem no padrão do projeto>"
+git push -u origin fix-descricao-curta
+```
+
+**6. Abrir o Pull Request** pelo botão **Compare & pull request**, apontando para a branch padrão do projeto. Preencha o modelo dele; se não houver um, use este:
+
+```text
+Fixes #123
+
+What changed: corrected the typo in the installation guide.
+Why: the command in step 2 failed because of the typo.
+How I tested: followed the guide from scratch on a clean install.
+```
+
+O `Fixes #123` liga o PR à issue e a fecha sozinha quando o PR for mesclado na branch padrão. O número é o da issue, no repositório original.
+
+**7. Responder à revisão.** Faça as mudanças pedidas na mesma branch e dê `git push`: o Pull Request se atualiza sozinho. Se pedirem para juntar commits ou refazer a base, use o que você aprendeu no Capítulo 9.
+
+**8. Atualizar a sua branch, se o projeto andou.** Enquanto o PR está aberto, o projeto original pode receber commits novos. Duas opções:
+
+```bash
+git fetch upstream
+
+# Opção A (mais simples, sem force): juntar o projeto na sua branch
+git merge upstream/main
+git push
+
+# Opção B (histórico linear), se o projeto preferir ou pedir:
+git rebase upstream/main
+git push --force-with-lease
+```
+
+Na opção B, o `git push` comum é recusado (`non-fast-forward`), porque o rebase reescreveu os commits. O `--force-with-lease` é aceitável aqui **porque a branch é sua**, criada só para esse PR. Nunca use force push em branches compartilhadas. A branch padrão do projeto pode se chamar `main` ou `master`: confira com `git remote show upstream`.
+
+**✅ Antes de abrir o Pull Request, confira:**
+
+- Li o `CONTRIBUTING.md` e segui o padrão do projeto.
+- Rodei os testes do projeto, se existirem.
+- Revisei o `git diff` linha a linha e entendo tudo o que estou enviando.
+- A mudança é pequena e resolve **só** o que a issue pede.
+
+**✅ Resultado esperado:**
+- O Pull Request aparece no repositório original e está ligado à issue
+- Você respondeu a todos os comentários da revisão
+- Mesclado ou não, você completou o ciclo e recebeu feedback real
+
+> *Contribuir é diferente de praticar: tem pessoas de verdade do outro lado. Seja cordial, paciente e objetivo. O primeiro Pull Request costuma ser o mais difícil: depois dele, o ciclo vira rotina.*
 
 ---
 

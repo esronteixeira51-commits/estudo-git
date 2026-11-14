@@ -187,9 +187,9 @@ jobs:
 
 ## Capítulo 15 — Exercícios Práticos com Resoluções
 
-*11 situações reais — do básico ao avançado*
+*12 situações reais — do básico ao avançado*
 
-Esta seção contém os 11 exercícios práticos do livro, com situação real, objetivo, passo a passo e lição aprendida.
+Esta seção contém os 12 exercícios práticos do livro, com situação real, objetivo, passo a passo e lição aprendida.
 
 | # | Exercício | Foco |
 |---|---|---|
@@ -204,8 +204,9 @@ Esta seção contém os 11 exercícios práticos do livro, com situação real, 
 | **09** | Equipe com arquivos diferentes | Ver o Git juntar sozinho o trabalho de duas pessoas, com dois clones (fim da Parte 2) |
 | **10** | Conflito de verdade | Push rejeitado, `git pull` com conflito na mesma linha e resolução, com dois clones (fim da Parte 2) |
 | **11** | Fork + Pull Request de verdade | Contribuir para o projeto first-contributions, de fork a PR (fim da Parte 2) |
+| **12** | Sua primeira contribuição real | Escolher uma issue "good first issue" e contribuir com um projeto de verdade, até o Pull Request (fim da Parte 4) |
 
-> **📍 Onde estão:** os exercícios **01** e **05** ficam no fim da Parte 1 (Capítulo 4), os exercícios **02**, **09**, **10** e **11** ficam no fim da Parte 2 (Capítulo 7), e os exercícios **03**, **04**, **06**, **07** e **08** ficam no fim da Parte 3 (Capítulo 10), cada grupo com um checkpoint. Suas soluções estão no Apêndice D.
+> **📍 Onde estão:** os exercícios **01** e **05** ficam no fim da Parte 1 (Capítulo 4), os exercícios **02**, **09**, **10** e **11** ficam no fim da Parte 2 (Capítulo 7), e os exercícios **03**, **04**, **06**, **07** e **08** ficam no fim da Parte 3 (Capítulo 10), e o exercício **12** fica no fim da Parte 4 (Capítulo 12), cada grupo com um checkpoint. Suas soluções estão no Apêndice D.
 
 **Estrutura de cada exercício:**
 
@@ -226,7 +227,7 @@ Esta seção contém os 11 exercícios práticos do livro, com situação real, 
 | **Apêndice A** | Configurações recomendadas do VS Code para Git |
 | **Apêndice B** | Aliases úteis para o dia a dia |
 | **Apêndice C** | Recursos recomendados para continuar aprendendo |
-| **Apêndice D** | Soluções detalhadas dos 11 exercícios práticos |
+| **Apêndice D** | Soluções detalhadas dos 12 exercícios práticos |
 
 ---
 
@@ -244,7 +245,7 @@ Desde o zero absoluto até o nível profissional, com explicações claras, prá
 - Contribua em projetos.
 - Quebre repositórios de teste — é para isso que eles existem.
 
-**Você agora está pronto para o mercado de trabalho.**
+**Você agora conhece o fluxo que as equipes usam no dia a dia. O próximo passo é o que nenhum livro faz por você: contribuir, errar, aprender com a revisão dos outros e contribuir de novo.**
 
 *Boa jornada!*
 

@@ -61,7 +61,7 @@ Você pode usar Git sem GitHub, mas quase ninguém faz isso hoje. Juntos, eles f
 
 ### 02 — Por que isso é importante?
 
-> **💼 Mercado de trabalho:** praticamente todas as vagas de programação exigem conhecimento de Git e GitHub. Saber usar bem é o que separa quem "sabe programar" de quem "sabe trabalhar em equipe".
+> **💼 Mercado de trabalho:** quase 95% dos desenvolvedores usam o Git como controle de versão principal, segundo a pesquisa Stack Overflow Developer Survey de 2022. Saber usar bem é o que separa quem "sabe programar" de quem "sabe trabalhar em equipe".
 
 ---
 

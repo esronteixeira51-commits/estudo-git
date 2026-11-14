@@ -173,7 +173,7 @@ O Git é uma ferramenta com décadas de profundidade. O que está neste livro é
 
 | Recurso | Descrição |
 |---|---|
-| **Issues "good first issue"** | Contribua em projetos open source desde o início |
+| **Issues "good first issue"** | Contribua em projetos open source desde o início (veja o Exercício 12) |
 | **Seus próprios projetos** | Version desde o primeiro commit — sem exceção |
 | **Desafios no GitHub** | Explore repositórios de exercícios e katas |
 
@@ -197,7 +197,7 @@ O Git é uma ferramenta com décadas de profundidade. O que está neste livro é
 
 ## Apêndice D — Soluções Detalhadas dos Exercícios Práticos
 
-> As soluções completas e detalhadas dos 11 exercícios práticos estão no arquivo **`10-Apendice_D_Solucoes_Detalhadas.md`**.
+> As soluções completas e detalhadas dos 12 exercícios práticos estão no arquivo **`10-Apendice_D_Solucoes_Detalhadas.md`**.
 >
 > Lá você encontra, para cada exercício: situação, objetivo, passo a passo comentado, resultado esperado e lição aprendida.
 

@@ -429,11 +429,41 @@ Num terminal novo, sem abrir o livro, tente cada item. Se travar, volte ao trech
 
 ---
 
+## 🎓 Exercício final — Sua primeira contribuição real
+
+Você praticou fork e Pull Request num projeto feito para treinar (Exercício 11). Agora vem o desafio de verdade: contribuir com um projeto **real**, com uma pessoa real revisando o seu trabalho. Este é o **Exercício 12**, e o último do livro.
+
+**Situação:** você quer deixar uma contribuição sua num projeto open source que existe de verdade.
+
+**Objetivo:** percorrer o ciclo completo de uma contribuição: escolher uma issue, combinar com o projeto, implementar, abrir o Pull Request e responder à revisão.
+
+**Sua missão:**
+
+1. **Escolha uma issue.** Na barra de busca do GitHub, selecione **Issues** e pesquise `is:issue is:open label:"good first issue" no:assignee`. O rótulo `good first issue` é o que os projetos usam para marcar tarefas boas para quem está começando. Prefira um projeto que você usa ou entende, com atividade recente (commits e Pull Requests mesclados nas últimas semanas) e sem Pull Request já aberto para aquela issue.
+2. **Leia as regras do projeto:** o `CONTRIBUTING.md`, o `CODE_OF_CONDUCT.md`, o modelo de Pull Request (se houver) e o padrão das mensagens de commit (veja `git log --oneline` dos commits recentes). Se o projeto tiver uma política sobre contribuições feitas com ajuda de IA, leia e siga.
+3. **Combine antes de começar:** comente na issue que você gostaria de trabalhar nela e espere uma resposta.
+4. **Prepare o ambiente:** faça o fork, clone o **seu** fork, adicione o projeto original como `upstream` e crie uma branch com um nome descritivo.
+5. **Faça uma mudança pequena e focada**, no estilo do projeto, e rode os testes dele, se houver.
+6. **Abra o Pull Request** para a branch padrão do projeto, com `Fixes #NÚMERO` na descrição, para ligá-lo à issue.
+7. **Responda à revisão** com educação e rapidez. Novos commits na mesma branch atualizam o Pull Request sozinhos.
+
+**✅ Como saber que deu certo:**
+
+- O Pull Request aparece no repositório original, **ligado à issue** (a issue mostra o PR).
+- Os checks do projeto rodaram, e você respondeu a todos os comentários da revisão.
+- Se o PR for mesclado, a issue fecha sozinha. Se for recusado ou ficar sem resposta por um tempo, **o exercício continua valendo**: você completou o ciclo e recebeu feedback real.
+
+> **💡 Boas maneiras:** trabalhe em **uma issue por vez**. Entenda cada linha que você envia. Nunca copie código sem ter certeza da licença. Seja paciente: a maioria dos mantenedores é voluntária. E lembre-se de que ouvir "não" faz parte do processo.
+
+O passo a passo, um modelo de descrição de Pull Request e como atualizar a sua branch quando o projeto andar estão no **Apêndice D**.
+
+---
+
 ## ✅ Fim da Parte 4
 
 **Parabéns.**
 
-Ao terminar esta parte, você chegou ao nível profissional em Git e GitHub.
+Ao terminar esta parte, você domina o fluxo de trabalho com Git e GitHub que equipes profissionais usam no dia a dia.
 
 Você agora sabe:
 
@@ -446,6 +476,7 @@ Você agora sabe:
 - Usar Dependabot, Code Scanning, GitHub CLI e CODEOWNERS
 - Aplicar as boas práticas que as melhores equipes do mercado usam
 - Conhecer ferramentas avançadas como Git LFS, Submodules e Monorepos
+- Contribuir com um projeto open source de verdade, de uma issue até um Pull Request
 
 > **🌐 E o seu cartão de visita está no ar**, em `https://SEU-USUARIO.github.io/treino-git/`. Compartilhe o link.
 
@@ -453,7 +484,7 @@ Você agora sabe:
 
 *Você não é mais alguém que "sabe usar Git".*
 
-**Você é alguém que domina o fluxo completo de desenvolvimento moderno.**
+**Você é alguém que sabe trabalhar em equipe com Git e GitHub.**
 
 ---
 

@@ -34,9 +34,9 @@ O conteúdo foi organizado como uma progressão natural: cada parte foi constru�
 | [`05-Colaboracao.md`](./05-Colaboracao.md) | **Parte 2** — Branches, merge, conflitos e Pull Requests |
 | [`06-Nivel_Profissional.md`](./06-Nivel_Profissional.md) | **Parte 3** — Desfazer erros, rebase, stash, reflog, cherry-pick, patches |
 | [`07-Automacao_Profissionalismo_Avancado.md`](./07-Automacao_Profissionalismo_Avancado.md) | **Parte 4** — GitHub Actions, CI/CD, secrets, Branch Protection |
-| [`08-Referencia_Rapida.md`](./08-Referencia_Rapida.md) | **Parte 5** — Cheat sheet, dicionário de problemas, 11 exercícios práticos |
+| [`08-Referencia_Rapida.md`](./08-Referencia_Rapida.md) | **Parte 5** — Cheat sheet, dicionário de problemas, 12 exercícios práticos |
 | [`09-Apendices.md`](./09-Apendices.md) | Apêndices A–D: VS Code, aliases, recursos recomendados e soluções |
-| [`10-Apendice_D_Solucoes_Detalhadas.md`](./10-Apendice_D_Solucoes_Detalhadas.md) | Soluções detalhadas dos 11 exercícios práticos |
+| [`10-Apendice_D_Solucoes_Detalhadas.md`](./10-Apendice_D_Solucoes_Detalhadas.md) | Soluções detalhadas dos 12 exercícios práticos |
 | [`cheatsheet-git.md`](./cheatsheet-git.md) | Cheat sheet completo em formato standalone — para imprimir ou consultar rápido |
 
 ---
@@ -59,7 +59,7 @@ Branches como linhas do tempo independentes. Merge, conflitos e como resolvê-lo
 GitHub Actions na prática: workflows em YAML, CI com testes automáticos, deploy contínuo. Secrets, Branch Protection Rules, Dependabot, CODEOWNERS.
 
 **Parte 5 — Referência Rápida**
-Cheat sheet completo por categoria. Dicionário de problemas com soluções diretas. 11 exercícios práticos com enunciados separados das soluções.
+Cheat sheet completo por categoria. Dicionário de problemas com soluções diretas. 12 exercícios práticos com enunciados separados das soluções.
 
 ---
 
