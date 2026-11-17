@@ -71,6 +71,8 @@ Vamos colocar a mão na massa. Abra o VS Code, crie uma pasta chamada `treino-gi
 
 Ao longo do livro, essa pasta vira o seu **cartão de visita**: um site de uma página que você vai construir, versionar e, na Parte 4, publicar na internet.
 
+> **🖥️ O terminal ainda é novidade?** Faça antes a seção 08 da Parte 0, "Terminal em 10 minutos". Ela leva uns 10 minutos e explica cada comando que aparece aqui.
+
 ### 01 — Criando o repositório
 
 ```bash

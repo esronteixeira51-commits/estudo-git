@@ -148,6 +148,8 @@ cd teste-config-git
 code .
 ```
 
+> **💡 Não conhece esses comandos?** O `mkdir` cria uma pasta, o `cd` entra nela e o `code .` abre o VS Code ali. Eles são explicados na próxima seção. Por ora, apenas copie.
+
 Dentro do VS Code, abra o terminal (**Ctrl + `**) e rode:
 
 ```bash
@@ -156,6 +158,73 @@ git status
 ```
 
 > **✅ Configuração perfeita:** se tudo apareceu sem erro, seu ambiente está 100% configurado e pronto para aprender Git de verdade.
+
+---
+
+## 08 — Terminal em 10 minutos
+
+O terminal é um jeito de dar ordens ao computador **digitando**, em vez de clicando. O Git é usado quase todo por ele, então vale conhecer o básico. Os comandos abaixo funcionam igual no **Git Bash** (Windows), no terminal do **Linux** e no do **macOS**.
+
+### A ideia principal: você sempre está dentro de uma pasta
+
+O terminal tem uma **pasta atual**, e quase todo comando age nela. O `pwd` (*print working directory*) mostra qual é. No Git Bash, o disco `C:` aparece como `/c/`, e o `~` é a sua pasta pessoal. Dentro de um repositório, o prompt do Git Bash mostra a branch entre parênteses, por exemplo `(main)`.
+
+### Os 8 comandos que você vai usar
+
+| Comando | O que faz | Exemplo |
+|---|---|---|
+| `pwd` | Mostra a pasta atual | `pwd` |
+| `ls` | Lista os arquivos e pastas daqui | `ls` ou `ls -la` (inclui os ocultos) |
+| `cd` | Entra numa pasta | `cd treino-git` |
+| `cd ..` | Volta uma pasta | `cd ..` |
+| `mkdir` | Cria uma pasta | `mkdir treino-git` |
+| `echo "texto" > arquivo` | Cria o arquivo com esse texto, **substituindo** o que havia | `echo "# Título" > README.md` |
+| `echo "texto" >> arquivo` | **Acrescenta** o texto ao final do arquivo | `echo "mais uma linha" >> README.md` |
+| `cat` | Mostra o conteúdo de um arquivo | `cat README.md` |
+
+E três atalhos que poupam muito tempo: **Tab** completa nomes de arquivos e pastas, **↑** repete o comando anterior e **Ctrl+C** cancela o que estiver rodando. O `code .` abre o VS Code na pasta atual (o ponto significa "esta pasta").
+
+#### 🧪 Experimente agora (10 minutos)
+
+Abra o terminal e acompanhe. Os textos depois de `#` são comentários: não precisa digitar.
+
+```bash
+pwd                                   # onde estou?
+mkdir teste-terminal                  # cria uma pasta de teste
+cd teste-terminal                     # entra nela
+pwd                                   # agora o caminho termina em /teste-terminal
+echo "primeira linha" > nota.txt      # cria o arquivo
+echo "segunda linha" >> nota.txt      # ACRESCENTA ao final
+cat nota.txt
+```
+
+```text
+primeira linha
+segunda linha
+```
+
+Agora a pegadinha mais comum: **um único `>` substitui tudo**.
+
+```bash
+echo "só esta" > nota.txt
+cat nota.txt
+```
+
+```text
+só esta
+```
+
+A primeira e a segunda linha sumiram, sem aviso. Por isso: `>` cria ou substitui, e `>>` acrescenta. Para terminar, volte e apague a pasta de teste:
+
+```bash
+cd ..
+rm -r teste-terminal
+ls
+```
+
+> **⚠️ O `rm` não tem lixeira.** O que ele apaga **não volta**, e o `rm -r` apaga uma pasta inteira com tudo dentro. Antes de apagar, rode `ls` e confira o nome. Em dúvida, não apague.
+
+A lista completa de comandos (renomear, mover, copiar...) está na seção **Terminal** do `cheatsheet-git.md`.
 
 ---
 
@@ -172,6 +241,7 @@ git status
 | **Branch padrão** | `init.defaultBranch main` | Padrão atual do GitHub |
 | **Editor padrão** | `core.editor "code --wait"` | Commits e rebase abrem no VS Code |
 | **Como o pull junta mudanças** | `pull.rebase false` | Evita o erro `divergent branches` |
+| **Terminal** | `pwd`, `ls`, `cd`, `mkdir`, `echo >`, `cat` | Os comandos básicos que o livro usa |
 
 ---
 
