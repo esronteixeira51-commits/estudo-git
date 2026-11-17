@@ -183,6 +183,8 @@ git pull origin main
 git merge feature/login
 ```
 
+> **💡 O que o `git pull` faz?** Ele é um `git fetch` (baixar) seguido de um `git merge` (juntar). Se quiser entender a diferença, veja a seção 05 do Capítulo 3.
+
 Existem dois resultados comuns após um merge:
 
 - **Fast-forward** — o Git simplesmente avança o ponteiro. O histórico fica linear e limpo.

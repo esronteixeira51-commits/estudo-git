@@ -345,6 +345,69 @@ git remote show origin | grep "HEAD branch"    # a branch padrão no servidor
 
 > **💡 Dica:** usar `git push` e `git pull` sem escrever o nome da branch evita erro de digitação entre projetos que usam `main` e `master`. Funciona porque o clone (ou o `-u` do primeiro push) já liga a sua branch à branch remota.
 
+### 05 — Trazendo mudanças do GitHub: fetch e pull
+
+Às vezes o GitHub tem commits que o seu computador ainda não tem: alguém editou o projeto pelo navegador, ou você trabalhou em outro computador. Para trazê-los, existem dois comandos:
+
+| Comando | O que faz | Mexe nos seus arquivos? |
+|---|---|---|
+| `git fetch` | **Só baixa** as novidades e atualiza o que o Git sabe sobre o GitHub (a referência `origin/main`) | **Não** |
+| `git pull` | Faz o `fetch` e, em seguida, **junta** (merge) o que baixou na sua branch atual | **Sim** |
+
+Em resumo: **`git pull` = `git fetch` + `git merge`**.
+
+#### Por que olhar antes de juntar?
+
+Porque o `fetch` deixa você **investigar sem arriscar nada**. Imagine que alguém editou o `README.md` pelo navegador do GitHub. No seu computador, rode:
+
+```bash
+git fetch
+```
+
+```text
+remote: Enumerating objects: 5, done.
+remote: Counting objects: 100% (5/5), done.
+remote: Compressing objects: 100% (2/2), done.
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0
+Unpacking objects: 100% (3/3), 298 bytes | 298.00 KiB/s, done.
+From https://github.com/SEU-USUARIO/treino-git
+   bc534f3..e61baae  main       -> origin/main
+```
+
+A última linha diz que a `origin/main` andou. Os seus arquivos continuam **intactos**: o `README.md` ainda não tem a linha nova. Agora você pode investigar:
+
+```bash
+git status -sb
+git log --oneline main..origin/main
+git diff main origin/main
+```
+
+O `git status -sb` mostra `## main...origin/main [behind 1]` (o GitHub tem 1 commit a mais que você). O `git log` lista quais são esses commits, e o `git diff` mostra o que mudou, linha por linha:
+
+```text
+e61baae Update README.md
+```
+
+```text
+diff --git a/README.md b/README.md
+index 6e5d1ac..6ab5c2d 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ # Meu Cartão de Visita
++Editado pelo navegador.
+```
+
+Gostou do que viu? Junte com:
+
+```bash
+git merge origin/main
+```
+
+O resultado é exatamente o de um `git pull`: o Git avança a sua `main` (**fast-forward**) e o `README.md` ganha a linha nova.
+
+> **💡 Qual usar no dia a dia?** O `git pull` resolve a maioria dos casos. Use o `git fetch` quando quiser **olhar antes** de mexer nos seus arquivos: por exemplo, quando você tem trabalho pela metade e quer saber o que mudou no GitHub.
+
 ---
 
 ## Capítulo 4 — Commits Profissionais e .gitignore
