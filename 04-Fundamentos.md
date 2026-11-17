@@ -129,7 +129,22 @@ De volta ao terminal:
 git status
 ```
 
-Você vai ver os arquivos marcados como **untracked** — o Git os enxerga, mas ainda não os controla.
+Você vai ver os arquivos marcados como **untracked** — o Git os enxerga, mas ainda não os controla. A saída é parecida com esta (os nomes dos arquivos são os seus):
+
+```text
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	README.md
+	index.html
+
+nothing added to commit but untracked files present (use "git add" to track)
+```
+
+> **🌐 Sobre o idioma:** as mensagens do Git aparecem no idioma do seu sistema. Se o seu Git estiver em português, o texto vem traduzido, com a mesma estrutura. Neste livro mostramos em inglês, que é o que você encontra em tutoriais e fóruns quando pesquisa um erro.
 
 ### 03 — Staging e primeiro commit
 
@@ -140,12 +155,32 @@ git add .
 git status
 ```
 
-Agora os arquivos estão na área de preparação (staging area). É como se você tivesse colocado os ingredientes na mesa antes de cozinhar.
+Agora os arquivos estão na área de preparação (staging area). É como se você tivesse colocado os ingredientes na mesa antes de cozinhar. Repare que o `git status` mudou: os arquivos saíram de "Untracked files" e entraram em "Changes to be committed":
+
+```text
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+	new file:   README.md
+	new file:   index.html
+```
 
 **Fazendo o primeiro commit:**
 
 ```bash
 git commit -m "feat: estrutura inicial do projeto"
+```
+
+O Git confirma o commit com uma saída assim (o código entre colchetes muda no seu repositório):
+
+```text
+[main (root-commit) 05872cb] feat: estrutura inicial do projeto
+ 2 files changed, 23 insertions(+)
+ create mode 100644 README.md
+ create mode 100644 index.html
 ```
 
 > **💡 Por que `feat:`?** É o padrão de mensagens que você vai conhecer no Capítulo 4. Por enquanto, apenas copie.
@@ -157,6 +192,12 @@ git commit -m "feat: estrutura inicial do projeto"
 ```bash
 git log --oneline
 ```
+
+```text
+05872cb feat: estrutura inicial do projeto
+```
+
+O código curto à esquerda (o **hash**) identifica o commit. Ele é diferente no seu repositório, e cada novo commit ganha uma linha acima da anterior.
 
 ### 04 — O ciclo de vida do Git
 
@@ -255,6 +296,21 @@ git push -u origin main
 > **⚠️ Trate o token como uma senha.** Não o coloque em arquivo do projeto, não cole em chat e não o escreva dentro da URL do remote (`https://usuario:TOKEN@github.com/...`): ele ficaria gravado em texto no `.git/config` e apareceria no `git remote -v`.
 
 **Qual escolher?** No Windows, comece pela A. No Linux e no macOS, pela B. Use a C se prefere configurar uma vez e esquecer, e a D só como último recurso.
+
+**Quando o envio dá certo**, o fim da saída do `git push` é parecido com este (os números mudam):
+
+```text
+Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Compressing objects: 100% (3/3), done.
+Writing objects: 100% (4/4), 588 bytes | 196.00 KiB/s, done.
+Total 4 (delta 0), reused 0 (delta 0), pack-reused 0
+To https://github.com/SEU-USUARIO/treino-git.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+```
+
+A linha `* [new branch]  main -> main` diz que a `main` foi criada no GitHub, e a última confirma que o `-u` ligou as duas.
 
 > **✅ Seu projeto está no GitHub!** A flag `-u` no `git push -u origin main` configura o rastreamento automático. Nos próximos pushes, basta digitar `git push` — sem precisar especificar o remote e o branch toda vez.
 

@@ -257,7 +257,30 @@ Junte a `feature/contato`. Agora a `main` já tem a seção Sobre, e as duas bra
 git merge feature/contato
 ```
 
-O Git avisa que não conseguiu juntar tudo sozinho (`CONFLICT (content): Merge conflict in index.html`; no Git em português, a mensagem aparece traduzida). Rode `git status -s`: o `index.html` aparece com `UU`, que significa "conflito não resolvido". Repare que só a linha do `<nav>` ficou pendente: a seção Contato do rodapé entrou sem problema, porque ninguém mais tinha mexido ali.
+O Git avisa que não conseguiu juntar tudo sozinho:
+
+```text
+Auto-merging index.html
+CONFLICT (content): Merge conflict in index.html
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+No Git em português, a mensagem aparece traduzida. Rode `git status` para ver a situação:
+
+```text
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   index.html
+
+no changes added to commit (use "git add" and/or "git commit -a")
+```
+
+O `index.html` aparece como `both modified` (modificado nos dois lados), e o próprio Git lembra as duas saídas: resolver e fazer o commit, ou desistir com `git merge --abort`. Na versão curta, `git status -s`, o arquivo aparece com `UU`, que significa "conflito não resolvido". Repare que só a linha do `<nav>` ficou pendente: a seção Contato do rodapé entrou sem problema, porque ninguém mais tinha mexido ali.
 
 Abra o `index.html` e procure os marcadores:
 
