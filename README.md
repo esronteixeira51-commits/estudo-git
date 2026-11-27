@@ -26,8 +26,8 @@ O conteúdo foi organizado como uma progressão natural: cada parte foi constru�
 
 | Arquivo | Conteúdo |
 |---|---|
-| [`00-Historia-Git-GitHub_1.md`](./00-Historia-Git-GitHub_1.md) | A origem do Git e do GitHub — contexto histórico e por que essas ferramentas dominaram o mundo |
-| [`01-prefacel.md`](./01-prefacel.md) | Prefácio — a proposta do livro |
+| [`00-Historia-Git-GitHub.md`](./00-Historia-Git-GitHub.md) | A origem do Git e do GitHub — contexto histórico e por que essas ferramentas dominaram o mundo |
+| [`01-prefacio.md`](./01-prefacio.md) | Prefácio — a proposta do livro |
 | [`02-Como_usar_esse_livro.md`](./02-Como_usar_esse_livro.md) | Guia do leitor — como estudar e como consultar |
 | [`03-Configuracao_Inicial_Obrigatoria.md`](./03-Configuracao_Inicial_Obrigatoria.md) | **Parte 0** — Git + VS Code + Git Bash: configuração do ambiente |
 | [`04-Fundamentos.md`](./04-Fundamentos.md) | **Parte 1** — Primeiro repositório, commits, GitHub, .gitignore |
