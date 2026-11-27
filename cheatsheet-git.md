@@ -2,16 +2,16 @@
 title: "Git — Cheat Sheet Completo"
 subtitle: "Referência Rápida"
 series: "Git & GitHub — Do zero ao nível profissional"
-volume: "Apostila 4 de 4"
+volume: "Material de apoio"
 author: Esron
 brand: Esron Tech Books
 version: "git 2.x"
-year: 2025
+year: 2026
 ---
 
 # Git — Cheat Sheet Completo
 
-> Referência rápida. Consulte as Apostilas 1, 2 e 3 para explicações detalhadas.
+> Referência rápida. Consulte o livro *Git & GitHub — Do zero ao nível profissional* para explicações detalhadas.
 
 ---
 
@@ -540,5 +540,5 @@ git config --global alias.pub  "push -u origin HEAD"
 
 ---
 
-*Apostila 4 — Cheat Sheet Git · Esron Tech Books · 2025*
-*Baseada em `git --help` · Consulte as Apostilas 1, 2 e 3 para explicações detalhadas*
+*Cheat Sheet Git · Esron Tech Books · 2026*
+*Baseada em `git --help` · Consulte o livro para explicações detalhadas*

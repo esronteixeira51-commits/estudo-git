@@ -165,7 +165,6 @@ O Git é uma ferramenta com décadas de profundidade. O que está neste livro é
 
 | Recurso | Descrição |
 |---|---|
-| **Apostilas Fases 1 a 4** | Material base que originou este livro |
 | **Canal Gustavo Guanabara** | Git e GitHub no YouTube — linguagem acessível |
 | **Rocketseat** | Trilha de Git integrada ao ecossistema Node/React |
 
