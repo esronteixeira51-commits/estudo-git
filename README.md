@@ -81,6 +81,21 @@ Cheat sheet completo por categoria. Dicionário de problemas com soluções dire
 
 ---
 
+## Licença
+
+Este livro é licenciado sob a **Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional** ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). Em resumo (o texto completo da licença, que é o que vale, está no arquivo [`LICENSE`](./LICENSE)), você pode:
+
+- **Copiar e redistribuir** o material, em qualquer formato;
+- **Adaptar** o material: traduzir, resumir, criar a partir dele.
+
+Desde que:
+
+- **Atribuição:** dê o crédito apropriado (por exemplo, "Git & GitHub — Do zero ao nível profissional, de Esron, Esron Tech Books") e indique se fez mudanças;
+- **Não comercial:** não use o material para fins comerciais;
+- **Compartilha igual:** se adaptar, distribua a sua versão sob a mesma licença.
+
+---
+
 <div align="center">
 
 *Feito com cuidado em Gurupi, Tocantins.*

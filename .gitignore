@@ -1,3 +1,14 @@
+# Pasta de rascunhos (não publicar)
+/rascunho
 
-.git
-/rascunho 
+# Arquivos gerados na montagem do PDF e do ePub (ficam na release, não no repositório)
+/build/
+*.pdf
+*.epub
+
+# Patches de trabalho: guarde-os fora do projeto (por exemplo, em ../patches)
+*.patch
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
