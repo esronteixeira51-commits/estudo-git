@@ -14,6 +14,7 @@ Primeira versão publicada, com o **cartão de visita** como projeto fio-conduto
 - **Terminal em 10 minutos** (Parte 0, seção 08), **autenticação no GitHub** (navegador, GitHub CLI, SSH e token), **fetch vs pull** (Capítulo 3, seção 05) e **patches** (Capítulo 9, seção 04).
 - Saídas esperadas dos comandos principais, a configuração `pull.rebase` e a explicação do erro `divergent branches`.
 - Licença **CC BY-NC-SA 4.0** e este histórico de mudanças.
+- Montagem do **PDF e do ePub** (`scripts/montar-livro.sh`) e um workflow que publica a release a cada tag `v*`.
 
 ### Alterado
 

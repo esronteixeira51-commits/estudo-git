@@ -1,0 +1,50 @@
+name: Montar o livro e publicar a release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  montar-livro:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+
+      - name: Instalar o pandoc e as fontes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc fonts-dejavu fonts-noto-color-emoji libpango-1.0-0 libpangoft2-1.0-0
+
+      - name: Instalar o WeasyPrint
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install weasyprint==70.0
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Montar o PDF e o ePub
+        run: ./scripts/montar-livro.sh
+
+      - name: Guardar o PDF e o ePub como artefatos
+        uses: actions/upload-artifact@v7
+        with:
+          name: livro-git-github
+          path: |
+            build/livro-git-github.pdf
+            build/livro-git-github.epub
+
+      - name: Publicar a release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ github.ref_name }}
+        run: |
+          ./scripts/notas-da-release.sh "$VERSAO" > build/notas.md
+          gh release create "$VERSAO" \
+            build/livro-git-github.pdf build/livro-git-github.epub \
+            --title "Git & GitHub — Do zero ao nível profissional $VERSAO" \
+            --notes-file build/notas.md

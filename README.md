@@ -81,6 +81,37 @@ Cheat sheet completo por categoria. Dicionário de problemas com soluções dire
 
 ---
 
+## Como gerar o PDF e o ePub
+
+O PDF e o ePub são montados a partir dos capítulos em Markdown, na ordem dos nomes dos arquivos (`00-...` até `10-...`).
+
+**Requisitos:** `pandoc` 3.x, `weasyprint` (só para o PDF), `python3` e as fontes DejaVu e Noto Color Emoji (esta última desenha os emojis do livro).
+
+```bash
+./scripts/montar-livro.sh
+```
+
+Os arquivos saem em `build/` (pasta ignorada pelo Git): `livro-git-github.epub` e `livro-git-github.pdf`.
+
+### Como publicar uma release
+
+O workflow `.github/workflows/release.yml` monta o PDF e o ePub e cria a release sozinho. Siga esta ordem:
+
+1. No `CHANGELOG.md`, troque `a definir (data da release)` pela data de hoje e faça o merge na `main`.
+2. **Teste sem publicar:** no GitHub, abra a aba **Actions**, escolha **Montar o livro e publicar a release** e clique em **Run workflow**. Rodado desse jeito, ele só guarda o PDF e o ePub como artefatos: baixe-os e confira.
+3. Se estiver tudo certo, crie a tag a partir da `main`:
+
+```bash
+git switch main
+git pull
+git tag -a v1.0.0 -m "Versão 1.0.0"
+git push origin v1.0.0
+```
+
+O push da tag dispara o workflow, que cria a release com o PDF, o ePub e as notas tiradas do `CHANGELOG.md`.
+
+---
+
 ## Licença
 
 Este livro é licenciado sob a **Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional** ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)). Em resumo (o texto completo da licença, que é o que vale, está no arquivo [`LICENSE`](./LICENSE)), você pode:

@@ -1,0 +1,27 @@
+@page { size: A4; margin: 2cm 1.8cm 2.2cm 1.8cm; @bottom-center { content: counter(page); font-size: 9pt; color: #666; } }
+@page capa { margin: 0; @bottom-center { content: none; } }
+.capa { page: capa; page-break-after: always; }
+.capa img { display: block; width: 210mm; height: 297mm; object-fit: cover; }
+body { font-family: "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.45; color: #1a1a1a; }
+h1 { font-size: 22pt; page-break-before: always; border-bottom: 3px solid #f60; padding-bottom: 4pt; }
+h2 { font-size: 15pt; margin-top: 18pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; }
+h3 { font-size: 12pt; margin-top: 14pt; }
+h4 { font-size: 10.5pt; margin-top: 12pt; }
+h1, h2, h3, h4 { page-break-after: avoid; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; background: #f4f4f4; border: 1px solid #ddd; border-radius: 3pt; padding: 6pt; white-space: pre-wrap; word-wrap: break-word; page-break-inside: avoid; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.5pt; background: #f4f4f4; padding: 0 2pt; }
+pre code { background: none; padding: 0; }
+blockquote { margin: 8pt 0; padding: 4pt 10pt; border-left: 4pt solid #f60; background: #fff7f0; page-break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 8pt 0; font-size: 9pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #bbb; padding: 3pt 5pt; vertical-align: top; }
+th { background: #eee; }
+#title-block-header { page-break-after: always; text-align: center; padding-top: 6cm; }
+#title-block-header h1.title { font-size: 28pt; border: none; page-break-before: avoid; }
+#TOC { page-break-after: always; }
+#TOC ul { list-style: none; padding-left: 12pt; }
+a { color: #0b5cad; text-decoration: none; }
+
+/* O pandoc recua as linhas de código na impressão (text-indent negativo + padding); aqui não queremos */
+pre > code.sourceCode > span { display: inline; text-indent: 0 !important; padding-left: 0 !important; }
+div.sourceCode { margin: 0; }
