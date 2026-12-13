@@ -44,6 +44,8 @@ Vá direto para a **Parte 5 — Referência Rápida**:
 
 Você também pode pular para capítulos específicos conforme sua necessidade:
 
+- Precisa atualizar um projeto já finalizado usando uma branch local independente? → [**Laboratório Extra — Atualização de um Projeto Existente com uma Branch Local**](./11-Laboratorio_Atualizacao_Projeto_Branch_Local.md). Ele percorre o fluxo completo: publicar a branch, comparar os históricos, verificar fast-forward, integrar na `main` e sincronizar com o GitHub.
+
 - Está com problema de conflito? → **Capítulo 6**
 - Quer limpar histórico antes de um Pull Request? → **Capítulo 9**
 - Precisa configurar CI/CD? → **Capítulo 11**
