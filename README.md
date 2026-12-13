@@ -37,6 +37,7 @@ O conteúdo foi organizado como uma progressão natural: cada parte foi constru�
 | [`08-Referencia_Rapida.md`](./08-Referencia_Rapida.md) | **Parte 5** — Cheat sheet, dicionário de problemas, 12 exercícios práticos |
 | [`09-Apendices.md`](./09-Apendices.md) | Apêndices A–D: VS Code, aliases, recursos recomendados e soluções |
 | [`10-Apendice_D_Solucoes_Detalhadas.md`](./10-Apendice_D_Solucoes_Detalhadas.md) | Soluções detalhadas dos 12 exercícios práticos |
+| [`11-Laboratorio_Atualizacao_Projeto_Branch_Local.md`](./11-Laboratorio_Atualizacao_Projeto_Branch_Local.md) | **Laboratório extra** — atualizar um projeto existente com uma branch local, publicar, comparar, integrar por fast-forward e sincronizar com o GitHub |
 | [`cheatsheet-git.md`](./cheatsheet-git.md) | Cheat sheet completo em formato standalone — para imprimir ou consultar rápido |
 
 ---
@@ -50,7 +51,7 @@ Instalar Git, configurar identidade, integrar com VS Code e Git Bash. Feito uma 
 O ciclo básico do Git: `init`, `add`, `commit`, `push`. Mensagens profissionais com Conventional Commits. `.gitignore`. Conexão com o GitHub.
 
 **Parte 2 — Colaboração**
-Branches como linhas do tempo independentes. Merge, conflitos e como resolvê-los. Pull Requests e o GitHub Flow. Fork e contribuição em projetos open source.
+Branches como linhas do tempo independentes. Merge, conflitos e como resolvê-los. Pull Requests e o GitHub Flow. Fork e contribuição em projetos open source. O laboratório extra `11-Laboratorio_Atualizacao_Projeto_Branch_Local.md` consolida o fluxo de atualização de um projeto já existente usando uma branch local.
 
 **Parte 3 — Nível Profissional**
 `git restore`, `git reset` (com analogia para entender `--soft`, `--mixed` e `--hard`), `git revert`. Stash para guardar trabalho temporário. Reflog para recuperar o que parecia perdido. Interactive rebase, cherry-pick e patches.
@@ -65,7 +66,7 @@ Cheat sheet completo por categoria. Dicionário de problemas com soluções dire
 
 ## Como usar
 
-**Estudando do zero:** leia na ordem, de `00` até `10`. Faça os exercícios antes de ver as soluções. Cada capítulo tem blocos `🧪 Experimente agora` — não pule. O Git só entra na cabeça quando as mãos trabalham.
+**Estudando do zero:** leia na ordem, de `00` até `11`. Faça os exercícios antes de ver as soluções. Cada capítulo tem blocos `🧪 Experimente agora` — não pule. O Git só entra na cabeça quando as mãos trabalham.
 
 **Consultando rápido:** vá direto para [`cheatsheet-git.md`](./cheatsheet-git.md) ou para a seção de dicionário de problemas em [`08-Referencia_Rapida.md`](./08-Referencia_Rapida.md).
 
