@@ -32,7 +32,7 @@ A situação inicial é:
 - `origin/main`: representa a versão principal que está no GitHub.
 - `origin/melhoria-v1`: ainda não existe, pois a branch de atualização é apenas local.
 
-O objetivo é levar a atualização para a `main) e publicar o resultado no GitHub sem perder o histórico.
+O objetivo é levar a atualização para a `main` e publicar o resultado no GitHub sem perder o histórico.
 
 ## Visão geral do fluxo
 
