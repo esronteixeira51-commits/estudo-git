@@ -2,7 +2,7 @@
 
 Todas as mudanças relevantes do livro ficam neste arquivo. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [1.0.0] — a definir (data da release)
+## [1.0.0] — 12 Dezembro 2026
 
 Primeira versão publicada, com o **cartão de visita** como projeto fio-condutor das quatro Partes.
 
